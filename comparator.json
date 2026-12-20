@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HeptaShells.dodecahedron_terms",
+    "HeptaShells.icosahedron_terms",
+    "HeptaShells.octahedron_formula",
+    "HeptaShells.tetrahedron_formula",
+    "HeptaShells.cube_formula",
+    "HeptaShells.face_planes",
+    "HeptaShells.icosahedron_nearest_corners",
+    "HeptaShells.icosahedron_reference",
+    "HeptaShells.icosahedron_opening"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
