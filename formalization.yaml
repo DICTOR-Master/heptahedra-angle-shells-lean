@@ -29,7 +29,8 @@ project:
     icosahedron next to A lie at 0, 72, 144, 216 and 288 degrees round the
     axis, counter-clockwise seen from A, with 0 at the stated reference
     node. The counts are proved in an exact model with coordinates in
-    Z[phi] (terms decided by the Lean kernel region by region; formulas by
+    Z[phi] (terms decided by the Lean kernel region by region, one live
+    tetrahedron at a time; formulas by
     a lattice argument), and a bridge shows that the readable real
     definitions are that model. The pieces, shells and window fillers are
     those of DICTO's paper #126, Version 4 (Theorems 7-8); the counts are

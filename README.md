@@ -92,6 +92,10 @@ The library proves the counts in an exact model with coordinates in `ℤ[φ]` (p
   symmetries that keep the axis carry each whole shell into itself, so the count is 12 cones and 6 walls of each kind,
   one of each counted (10, 14 and 22 of the 60 tetrahedra live). For the icosahedron, the nine sign classes of two
   coordinates (four quadrants, four half-lines and the origin) are counted (8 or 10 of the 20 tetrahedra live).
+  `HeptaGnomon.Parts`: each region is checked in small kernel steps, one live tetrahedron at a time: the coefficient
+  triples of that tetrahedron's nodes in the region are stated as a list and checked (`partOK`), and the count is then
+  decided on the keys of the listed nodes alone (`wregion_of_parts`). The term modules `HeptaGnomon.WTerms.*` import one
+  another in a chain, so they are built one at a time.
 
 `Solution.lean` (section `Bridge`) shows that the real definitions above are that model: the corner sets are the
 images of the exact lists under the injective map `ℤ[φ] → ℝ`; each real body is the exact body up to the order of
@@ -125,11 +129,12 @@ bash scripts/build-serial.sh
 CON_RON_JOBS=1 bash scripts/verify-comparator.sh
 ```
 
-The term modules are decided by the kernel and are heavy: the largest (`HeptaGnomon.WTerms.D13`, the dodecahedron at
-whole shell 13, and `HeptaGnomon.WTerms.I12`, the icosahedron at whole shell 12) need about 25 GB and 20 GB of memory in
-the build, and their largest declarations about 35 GB in con-ron (one job) and 18 GB in NanoDa.
-`scripts/build-serial.sh` builds the term modules one at a time; `lake build` alone would start several side by side.
-For that reason the build, documentation and comparator jobs of the CI workflow run on request only.
+The term modules are decided by the kernel, one live tetrahedron at a time: the largest (`HeptaGnomon.WTerms.D13`, the
+dodecahedron at whole shell 13, and `HeptaGnomon.WTerms.I12`, the icosahedron at whole shell 12) need about 12 GB and
+11 GB of memory in the build; the comparator needs about 18 GB in con-ron (one job), 9 GB in NanoDa and 9 GB in the Lean
+kernel check. They import one another in a chain, so `lake build` builds them one at a time.
+`scripts/build-serial.sh` builds the modules in the same order and prints the time of each.
+The build, documentation and comparator jobs of the CI workflow run on request only.
 
 `Solution.lean` repeats the definitions and statements of `Challenge.lean` word for word
 (`python3 scripts/compare_statements.py Challenge.lean Solution.lean` checks it). Axioms: `propext`,

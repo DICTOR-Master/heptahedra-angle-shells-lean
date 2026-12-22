@@ -76,7 +76,7 @@ jobs:
 
   build:
     name: Build with Lean
-    # Run on request only (workflow_dispatch, on a runner with at least 32 GB): the heaviest module needs about 18 GB, the comparator about 24 GB,
+    # Run on request only (workflow_dispatch, on a runner with at least 32 GB): the heaviest module needs about 12 GB, con-ron about 18 GB,
     # more than a standard hosted runner has. The author runs the build and the comparator on a larger machine.
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -88,8 +88,8 @@ jobs:
       - name: Check Lean source requirements before builds
         run: python3 scripts/check-lean-sources.py
       - name: Give the Lean build memory headroom
-        # The term modules are decided by the kernel; the heaviest (HeptaGnomon.WTerms.D13) needs about 25 GB.
-        # Built side by side they starve the runner, which then loses contact. Swap goes on the larger disk when there is one.
+        # The term modules are decided by the kernel; the heaviest (HeptaGnomon.WTerms.D13) needs about 12 GB.
+        # They import one another in a chain, so lake builds them one at a time; built side by side they would starve the runner, which then loses contact. Swap goes on the larger disk when there is one.
         run: |
           sudo sysctl -w vm.overcommit_memory=1
           if [ -d /mnt ] && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -gt 45 ]; then SW=/mnt/leanbuild.swap; SZ=40G; else SW=/leanbuild.swap; SZ=24G; fi
@@ -148,7 +148,7 @@ jobs:
 
   comparator:
     name: Check statement against solution
-    # Run on request only (workflow_dispatch, on a runner with at least 32 GB): the heaviest module needs about 18 GB, the comparator about 24 GB,
+    # Run on request only (workflow_dispatch, on a runner with at least 32 GB): the heaviest module needs about 12 GB, con-ron about 18 GB,
     # more than a standard hosted runner has. The author runs the build and the comparator on a larger machine.
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -170,7 +170,7 @@ jobs:
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Give the comparator memory headroom
-        # The comparator builds the library (heaviest module about 18 GB; con-ron about 24 GB) and runs three kernels; extra swap and
+        # The comparator builds the library (heaviest module about 12 GB; con-ron about 18 GB) and runs three kernels; extra swap and
         # memory overcommit keep the runner from being starved.
         run: |
           sudo sysctl -w vm.overcommit_memory=1

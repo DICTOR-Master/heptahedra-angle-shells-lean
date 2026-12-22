@@ -1,4 +1,4 @@
-HeptaAngles.Arith HeptaAngles.Key HeptaAngles.Count HeptaAngles.Shells HeptaAngles.Solids HeptaAngles.Opening HeptaAngles.Checks HeptaAngles.Whole HeptaFormula.Farey HeptaFormula.Defs HeptaFormula.Sector HeptaFormula.Octa HeptaFormula.Plane HeptaFormula.Tetra HeptaFormula.Cube HeptaFormula.Whole HeptaGnomon.Split HeptaGnomon.Frame HeptaGnomon.Blocks HeptaGnomon.Whole
+HeptaAngles.Arith HeptaAngles.Key HeptaAngles.Count HeptaAngles.Shells HeptaAngles.Solids HeptaAngles.Opening HeptaAngles.Checks HeptaAngles.Whole HeptaFormula.Farey HeptaFormula.Defs HeptaFormula.Sector HeptaFormula.Octa HeptaFormula.Plane HeptaFormula.Tetra HeptaFormula.Cube HeptaFormula.Whole HeptaGnomon.Split HeptaGnomon.Frame HeptaGnomon.Blocks HeptaGnomon.Whole HeptaGnomon.Parts
 HeptaGnomon.WTerms.I0
 HeptaGnomon.WTerms.I1
 HeptaGnomon.WTerms.I2

@@ -3,8 +3,8 @@ set -euo pipefail
 
 # Build the library in dependency order (scripts/modules.txt): first the light modules together (first line), then
 # the term modules one at a time (one per line), then the rest (Challenge, Solution).
-# The term modules are decided by the kernel and are heavy (the largest are HeptaGnomon.WTerms.D13 and I12, see
-# README.md). `lake build` alone would start several of them side by side.
+# The term modules are decided by the kernel (the largest, HeptaGnomon.WTerms.D13, needs about 12 GB, see README.md);
+# they import one another in a chain, and this script also prints the time of each.
 repository_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repository_root"
 total=$(wc -l < scripts/modules.txt)
