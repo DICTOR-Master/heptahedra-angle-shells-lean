@@ -18,21 +18,24 @@ tiling is that of Conway and Torquato (PNAS 103 (2006) 10612-10617).
 
 **The shells.** Shell `n` of the build is the set of copies of the body pieces moved by `(2/3) (a T1 + b T2 + c T3)`,
 `a + b + c = n` (`a, b, c` whole numbers, `T1, T2, T3` the corners of the piece's own tetrahedron); shell 0 is the body.
-The nodes of shell `n` are all the corners of its pieces (`shellNodes`).
+Its windows are filled by the same pieces, turned: the point reflection of the piece in the centre `(1/3) (T1 + T2 + T3)`
+of its parallelepiped, moved by `(2/3) (a T1 + b T2 + c T3)` with `a + b + c = n - 1` (`windowNodes`; #126 Theorem 7(b):
+the window pieces that come in with shell `n`). The **whole shell** `n` is shell `n` together with these window pieces
+(#126 Theorem 8, skin `n`); whole shell 0 is the body. The nodes of whole shell `n` are all the corners of its pieces
+(`wholeShellNodes`).
 
 **The count.** The axis is the line from `O` through a corner `A` of the solid: `(φ, 0, 1/φ)` for the dodecahedron,
 `(φ, 0, 1)` for the icosahedron, `(1, 1, 1)` for the cube and the tetrahedron, `(1, 0, 0)` for the octahedron. The angle
 of a node round the axis is the ray of its projection on the plane through `O` perpendicular to the axis (`perp`,
 `ray`); nodes on the axis have no angle and are left out. `angleCount s n` is the number of distinct angles of the
-nodes of shell `n` (`Set.ncard`, which is 0 for an infinite set: every value stated below is positive).
+nodes of whole shell `n` (`Set.ncard`, which is 0 for an infinite set: every value stated below is positive).
 
-**Statements.** `dodecahedron_terms` (shells 0 to 13) and `icosahedron_terms` (shells 0 to 7): the terms.
-`octahedron_formula`, `tetrahedron_formula`, `cube_formula`: the term of every shell as a sum of Euler's totient.
+**Statements.** `dodecahedron_terms` (whole shells 0 to 13) and `icosahedron_terms` (whole shells 0 to 12): the terms.
+`octahedron_formula`, `tetrahedron_formula`, `cube_formula`: the term of every whole shell as a sum of Euler's totient.
 `icosahedron_nearest_corners`, `icosahedron_reference`, `icosahedron_opening`: the five corners of the icosahedron
 next to `A` lie at 0°, 72°, 144°, 216°, 288° round the axis, counter-clockwise seen from `A`, with 0° at the reference
-node. `face_planes`: the stated face centres of the cube and the dodecahedron are the feet of the face planes.
-
-A second reading counts only the nodes of shell `n` that are no node of an earlier shell; it is not stated here.
+node (a node of shell 0, the body). `face_planes`: the stated face centres of the cube and the dodecahedron are the feet
+of the face planes.
 
 With Claude (Anthropic).
 -/
@@ -84,6 +87,15 @@ def pieceCorners (T : Tet) : Set P3 :=
 def shellNodes (B : Set Tet) (n : ℕ) : Set P3 :=
   {X | ∃ T ∈ B, ∃ a b c : ℕ, a + b + c = n ∧ ∃ Y ∈ pieceCorners T,
     X = Y + (2 / 3 : ℝ) • ((a : ℝ) • T.1 + (b : ℝ) • T.2.1 + (c : ℝ) • T.2.2)}
+/-- The corners of the turned window pieces that come in with shell `n` (#126 Theorem 7(b)): the point reflection of
+the piece of `T` in the centre `(1/3) (T1 + T2 + T3)` of its parallelepiped (a corner `Y` goes to
+`(2/3) (T1 + T2 + T3) - Y`), moved by `(2/3) (a T1 + b T2 + c T3)` with `a + b + c = n - 1`; none for `n = 0`. -/
+def windowNodes (B : Set Tet) (n : ℕ) : Set P3 :=
+  {X | ∃ T ∈ B, ∃ a b c : ℕ, a + b + c + 1 = n ∧ ∃ Y ∈ pieceCorners T,
+    X = (2 / 3 : ℝ) • (T.1 + T.2.1 + T.2.2) - Y + (2 / 3 : ℝ) • ((a : ℝ) • T.1 + (b : ℝ) • T.2.1 + (c : ℝ) • T.2.2)}
+/-- The nodes of whole shell `n` (#126 Theorem 8: shell `n` together with the window pieces that come in with it): all
+the corners of its pieces. Whole shell 0 is the body. -/
+def wholeShellNodes (B : Set Tet) (n : ℕ) : Set P3 := shellNodes B n ∪ windowNodes B n
 /-- The projection of `X` on the plane through `O` perpendicular to the axis `O A`. -/
 noncomputable def perp (A X : P3) : P3 := X - ((X ⬝ᵥ A) / (A ⬝ᵥ A)) • A
 /-- The ray from `O` through `v`: the positive multiples of `v`. -/
@@ -105,16 +117,17 @@ def cube : Solid := ⟨polyBody cubeCorners cubeCentres 4, ![1, 1, 1]⟩
 def tetrahedron : Solid := ⟨triBody tetCorners 8, ![1, 1, 1]⟩
 /-- The octahedron (squared edge 2); axis through the corner `(1, 0, 0)`. -/
 def octahedron : Solid := ⟨triBody octCorners 2, ![1, 0, 0]⟩
-/-- The term: the number of distinct angles round the axis of the nodes of shell `n` (all corners of the shell-`n`
-pieces, nodes on the axis left out). -/
-noncomputable def angleCount (s : Solid) (n : ℕ) : ℕ := rayCount s.axis (shellNodes s.body n)
+/-- The term: the number of distinct angles round the axis of the nodes of whole shell `n` (all corners of its pieces,
+the turned window pieces included; nodes on the axis left out). -/
+noncomputable def angleCount (s : Solid) (n : ℕ) : ℕ := rayCount s.axis (wholeShellNodes s.body n)
 /-- The octahedron formula. -/
 def octahedronFormula (n : ℕ) : ℕ :=
   4 * (1 + (∑ m ∈ (Finset.Icc 2 (n + 1)).filter Even, m.totient) + ∑ m ∈ (Finset.Icc 3 (2 * n + 3)).filter Odd, m.totient)
 /-- The tetrahedron formula. -/
 def tetrahedronFormula (n : ℕ) : ℕ :=
   3 * (1 + (∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + (∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient)
-    + ∑ m ∈ (Finset.Icc (n + 2) (2 * n)).filter (fun m => Even m ∧ m % 6 = 2 * n % 6), m.totient)
+    + ∑ m ∈ (Finset.Icc (n + 2) (2 * n)).filter (fun m => Even m ∧ (m % 6 = 2 * n % 6 ∨ m % 6 = (2 * n + 4) % 6)),
+      m.totient)
 /-- The number of `1 ≤ r ≤ m / 4` prime to `m`. -/
 def quarter (m : ℕ) : ℕ := ((Finset.Icc 1 (m / 4)).filter (fun r => Nat.Coprime r m)).card
 /-- The cube formula. -/
@@ -128,10 +141,10 @@ noncomputable def icoP (k : Fin 5) : P3 := perp icosahedron.axis (icoBeam k)
 noncomputable def icoRef : P3 := (2 / 3 : ℝ) • icosahedron.axis + (1 / 3 : ℝ) • icoBeam 0
 -- END DEFINITIONS
 theorem dodecahedron_terms : (List.range 14).map (angleCount dodecahedron) =
-    [162, 516, 1140, 1872, 3168, 4584, 6012, 8136, 10308, 12552, 15492, 18456, 21540, 25296] := by
+    [162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892] := by
   sorry
-theorem icosahedron_terms : (List.range 8).map (angleCount icosahedron) =
-    [50, 140, 300, 500, 820, 1200, 1560, 2120] := by
+theorem icosahedron_terms : (List.range 13).map (angleCount icosahedron) =
+    [50, 160, 380, 680, 1140, 1700, 2280, 3100, 3980, 4900, 6020, 7220, 8440] := by
   sorry
 theorem octahedron_formula (n : ℕ) : angleCount octahedron n = octahedronFormula n := by
   sorry

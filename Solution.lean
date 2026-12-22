@@ -3,29 +3,34 @@ module
 public import Mathlib
 public import HeptaAngles.Opening
 public import HeptaAngles.Checks
-public import HeptaAngles.Terms.I0
-public import HeptaAngles.Terms.I1
-public import HeptaAngles.Terms.I2
-public import HeptaAngles.Terms.I3
-public import HeptaAngles.Terms.I4
-public import HeptaAngles.Terms.I5
-public import HeptaAngles.Terms.I6
-public import HeptaAngles.Terms.I7
-public import HeptaFormula.Cube
-public import HeptaGnomon.Terms.D0
-public import HeptaGnomon.Terms.D1
-public import HeptaGnomon.Terms.D2
-public import HeptaGnomon.Terms.D3
-public import HeptaGnomon.Terms.D4
-public import HeptaGnomon.Terms.D5
-public import HeptaGnomon.Terms.D6
-public import HeptaGnomon.Terms.D7
-public import HeptaGnomon.Terms.D8
-public import HeptaGnomon.Terms.D9
-public import HeptaGnomon.Terms.D10
-public import HeptaGnomon.Terms.D11
-public import HeptaGnomon.Terms.D12
-public import HeptaGnomon.Terms.D13
+public import HeptaFormula.Whole
+public import HeptaGnomon.WTerms.I0
+public import HeptaGnomon.WTerms.I1
+public import HeptaGnomon.WTerms.I2
+public import HeptaGnomon.WTerms.I3
+public import HeptaGnomon.WTerms.I4
+public import HeptaGnomon.WTerms.I5
+public import HeptaGnomon.WTerms.I6
+public import HeptaGnomon.WTerms.I7
+public import HeptaGnomon.WTerms.I8
+public import HeptaGnomon.WTerms.I9
+public import HeptaGnomon.WTerms.I10
+public import HeptaGnomon.WTerms.I11
+public import HeptaGnomon.WTerms.I12
+public import HeptaGnomon.WTerms.D0
+public import HeptaGnomon.WTerms.D1
+public import HeptaGnomon.WTerms.D2
+public import HeptaGnomon.WTerms.D3
+public import HeptaGnomon.WTerms.D4
+public import HeptaGnomon.WTerms.D5
+public import HeptaGnomon.WTerms.D6
+public import HeptaGnomon.WTerms.D7
+public import HeptaGnomon.WTerms.D8
+public import HeptaGnomon.WTerms.D9
+public import HeptaGnomon.WTerms.D10
+public import HeptaGnomon.WTerms.D11
+public import HeptaGnomon.WTerms.D12
+public import HeptaGnomon.WTerms.D13
 
 @[expose] public section
 
@@ -40,7 +45,8 @@ The library (`HeptaAngles`, `HeptaFormula`, `HeptaGnomon`) proves the counts for
 `ℤ[φ]`. The section `Bridge` below shows that the real definitions of this file are that model: the real corner sets
 are the images of the exact lists (`mem_ico`, `mem_dod`, ...; the map `ℤ[φ] → ℝ` is injective), the real bodies are the
 exact bodies up to the order of `T1, T2, T3` and a common scale (`tri_rel`, `poly_rel`), the real nodes of shell `n` are
-the exact nodes divided by a positive number (`nodes_bridge`), and two projections span the same ray exactly when the
+the exact nodes divided by a positive number (`nodes_bridge`; for whole shells, with the turned window pieces,
+`wnodes_bridge`), and two projections span the same ray exactly when the
 library's exact direction keys agree (`count_bridge`, from `HeptaAngles.dirKey_iff_par`).
 
 With Claude (Anthropic).
@@ -93,6 +99,15 @@ def pieceCorners (T : Tet) : Set P3 :=
 def shellNodes (B : Set Tet) (n : ℕ) : Set P3 :=
   {X | ∃ T ∈ B, ∃ a b c : ℕ, a + b + c = n ∧ ∃ Y ∈ pieceCorners T,
     X = Y + (2 / 3 : ℝ) • ((a : ℝ) • T.1 + (b : ℝ) • T.2.1 + (c : ℝ) • T.2.2)}
+/-- The corners of the turned window pieces that come in with shell `n` (#126 Theorem 7(b)): the point reflection of
+the piece of `T` in the centre `(1/3) (T1 + T2 + T3)` of its parallelepiped (a corner `Y` goes to
+`(2/3) (T1 + T2 + T3) - Y`), moved by `(2/3) (a T1 + b T2 + c T3)` with `a + b + c = n - 1`; none for `n = 0`. -/
+def windowNodes (B : Set Tet) (n : ℕ) : Set P3 :=
+  {X | ∃ T ∈ B, ∃ a b c : ℕ, a + b + c + 1 = n ∧ ∃ Y ∈ pieceCorners T,
+    X = (2 / 3 : ℝ) • (T.1 + T.2.1 + T.2.2) - Y + (2 / 3 : ℝ) • ((a : ℝ) • T.1 + (b : ℝ) • T.2.1 + (c : ℝ) • T.2.2)}
+/-- The nodes of whole shell `n` (#126 Theorem 8: shell `n` together with the window pieces that come in with it): all
+the corners of its pieces. Whole shell 0 is the body. -/
+def wholeShellNodes (B : Set Tet) (n : ℕ) : Set P3 := shellNodes B n ∪ windowNodes B n
 /-- The projection of `X` on the plane through `O` perpendicular to the axis `O A`. -/
 noncomputable def perp (A X : P3) : P3 := X - ((X ⬝ᵥ A) / (A ⬝ᵥ A)) • A
 /-- The ray from `O` through `v`: the positive multiples of `v`. -/
@@ -114,16 +129,17 @@ def cube : Solid := ⟨polyBody cubeCorners cubeCentres 4, ![1, 1, 1]⟩
 def tetrahedron : Solid := ⟨triBody tetCorners 8, ![1, 1, 1]⟩
 /-- The octahedron (squared edge 2); axis through the corner `(1, 0, 0)`. -/
 def octahedron : Solid := ⟨triBody octCorners 2, ![1, 0, 0]⟩
-/-- The term: the number of distinct angles round the axis of the nodes of shell `n` (all corners of the shell-`n`
-pieces, nodes on the axis left out). -/
-noncomputable def angleCount (s : Solid) (n : ℕ) : ℕ := rayCount s.axis (shellNodes s.body n)
+/-- The term: the number of distinct angles round the axis of the nodes of whole shell `n` (all corners of its pieces,
+the turned window pieces included; nodes on the axis left out). -/
+noncomputable def angleCount (s : Solid) (n : ℕ) : ℕ := rayCount s.axis (wholeShellNodes s.body n)
 /-- The octahedron formula. -/
 def octahedronFormula (n : ℕ) : ℕ :=
   4 * (1 + (∑ m ∈ (Finset.Icc 2 (n + 1)).filter Even, m.totient) + ∑ m ∈ (Finset.Icc 3 (2 * n + 3)).filter Odd, m.totient)
 /-- The tetrahedron formula. -/
 def tetrahedronFormula (n : ℕ) : ℕ :=
   3 * (1 + (∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + (∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient)
-    + ∑ m ∈ (Finset.Icc (n + 2) (2 * n)).filter (fun m => Even m ∧ m % 6 = 2 * n % 6), m.totient)
+    + ∑ m ∈ (Finset.Icc (n + 2) (2 * n)).filter (fun m => Even m ∧ (m % 6 = 2 * n % 6 ∨ m % 6 = (2 * n + 4) % 6)),
+      m.totient)
 /-- The number of `1 ≤ r ≤ m / 4` prime to `m`. -/
 def quarter (m : ℕ) : ℕ := ((Finset.Icc 1 (m / 4)).filter (fun r => Nat.Coprime r m)).card
 /-- The cube formula. -/
@@ -353,6 +369,110 @@ theorem nodes_bridge {RB : Set Tet} {BL : List HeptaAngles.Tet} {k : ℝ} (hk : 
     refine ⟨scT (1 / k) (evT T'), h.2 T' hT', ?_⟩
     rw [NodeSet_scT]
     refine ⟨(1 / 3 : ℝ) • evV (node T' kk o), (mem_NodeSet_ev T' n _).mpr ⟨kk, hkk, o, ho, rfl⟩, ?_⟩
+    rw [smul_smul]
+    congr 1; field_simp
+
+
+/-! ### Whole shells: the turned window pieces -/
+
+/-- The nodes of whole shell `n` of one tetrahedron. -/
+def WSet (T : Tet) (n : ℕ) : Set P3 := {X | ∃ m ∈ wcoef n, X = rnode T m.1 m.2.1 m.2.2}
+
+/-- A corner of the turned piece, moved: `(2/3)(T1 + T2 + T3) - Y + (2/3)(a T1 + b T2 + c T3)`, `Y` the corner `o` of
+the piece. -/
+lemma win_eq (T : Tet) (a b c : ℕ) {o : ℕ × ℕ × ℕ} (ho : o ∈ offs) :
+    (2 / 3 : ℝ) • (T.1 + T.2.1 + T.2.2) - rnode T o.1 o.2.1 o.2.2 +
+      (2 / 3 : ℝ) • ((a : ℝ) • T.1 + (b : ℝ) • T.2.1 + (c : ℝ) • T.2.2) =
+    rnode T (2 * a + (2 - o.1)) (2 * b + (2 - o.2.1)) (2 * c + (2 - o.2.2)) := by
+  simp only [offs, offsOut, List.mem_cons, List.not_mem_nil, or_false] at ho
+  rcases ho with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (ext i; simp [rnode]; ring)
+
+lemma mem_woffs {w : ℕ × ℕ × ℕ} (h : w ∈ woffs) : ∃ o ∈ offs, w = (2 - o.1, 2 - o.2.1, 2 - o.2.2) := by
+  rw [woffs_eq, List.mem_map] at h
+  obtain ⟨o, ho, rfl⟩ := h
+  exact ⟨o, ho, rfl⟩
+
+lemma wholeShellNodes_eq (B : Set Tet) (n : ℕ) : wholeShellNodes B n = {X | ∃ T ∈ B, X ∈ WSet T n} := by
+  ext X
+  constructor
+  · rintro (h | ⟨T, hT, a, b, c, h, Y, hY, rfl⟩)
+    · rw [shellNodes_eq] at h
+      obtain ⟨T, hT, a, b, c, h, o, ho, rfl⟩ := h
+      exact ⟨T, hT, _, (mem_wcoef n _).mpr (Or.inl ⟨(a, b, c), (mem_comps n _).mpr h, o, ho, rfl⟩), rfl⟩
+    · obtain ⟨o, ho, rfl⟩ := (pieceCorners_iff T Y).mp hY
+      refine ⟨T, hT, _, (mem_wcoef n _).mpr (Or.inr ⟨a + b + c, by omega, (a, b, c), (mem_comps _ _).mpr rfl,
+        (2 - o.1, 2 - o.2.1, 2 - o.2.2), by rw [woffs_eq]; exact List.mem_map_of_mem ho, rfl⟩), ?_⟩
+      exact win_eq T a b c ho
+  · rintro ⟨T, hT, m, hm, rfl⟩
+    rcases (mem_wcoef n m).mp hm with ⟨k, hk, o, ho, rfl⟩ | ⟨n', rfl, k, hk, w, hw, rfl⟩
+    · left
+      rw [shellNodes_eq]
+      exact ⟨T, hT, k.1, k.2.1, k.2.2, (mem_comps n _).mp hk, o, ho, rfl⟩
+    · right
+      obtain ⟨o, ho, rfl⟩ := mem_woffs hw
+      refine ⟨T, hT, k.1, k.2.1, k.2.2, by rw [mem_comps] at hk; omega, rnode T o.1 o.2.1 o.2.2,
+        (pieceCorners_iff T _).mpr ⟨o, ho, rfl⟩, ?_⟩
+      exact (win_eq T k.1 k.2.1 k.2.2 ho).symm
+
+lemma wsub12 (T : Tet) (n : ℕ) : WSet (s12 T) n ⊆ WSet T n := by
+  rintro X ⟨m, hm, rfl⟩
+  exact ⟨_, wcoef_swap12 hm, by ext i; simp [rnode, s12]; ring⟩
+
+lemma wsub23 (T : Tet) (n : ℕ) : WSet (s23 T) n ⊆ WSet T n := by
+  rintro X ⟨m, hm, rfl⟩
+  exact ⟨_, wcoef_swap23 hm, by ext i; simp [rnode, s23]; ring⟩
+
+lemma weq12 (T : Tet) (n : ℕ) : WSet (s12 T) n = WSet T n :=
+  Set.Subset.antisymm (wsub12 T n) (wsub12 (s12 T) n)
+
+lemma weq23 (T : Tet) (n : ℕ) : WSet (s23 T) n = WSet T n :=
+  Set.Subset.antisymm (wsub23 T n) (wsub23 (s23 T) n)
+
+lemma WSet_perm {T T' : HeptaAngles.Tet} (h : T' ∈ perms6 T) (n : ℕ) : WSet (evT T') n = WSet (evT T) n := by
+  obtain ⟨a, b, c⟩ := T
+  simp only [perms6, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl
+  · rfl
+  · exact weq23 (evT (a, b, c)) n
+  · exact weq12 (evT (a, b, c)) n
+  · exact (weq23 (s12 (evT (a, b, c))) n).trans (weq12 (evT (a, b, c)) n)
+  · exact (weq12 (s23 (evT (a, b, c))) n).trans (weq23 (evT (a, b, c)) n)
+  · exact (weq12 (s23 (s12 (evT (a, b, c)))) n).trans ((weq23 (s12 (evT (a, b, c))) n).trans (weq12 (evT (a, b, c)) n))
+
+lemma WSet_scT (c : ℝ) (T : Tet) (n : ℕ) (X : P3) : X ∈ WSet (scT c T) n ↔ ∃ Y ∈ WSet T n, X = c • Y := by
+  constructor
+  · rintro ⟨m, hm, rfl⟩
+    exact ⟨_, ⟨m, hm, rfl⟩, by ext i; simp [rnode, scT]; ring⟩
+  · rintro ⟨Y, ⟨m, hm, rfl⟩, rfl⟩
+    exact ⟨m, hm, by ext i; simp [rnode, scT]; ring⟩
+
+lemma mem_WSet_ev (T : HeptaAngles.Tet) (n : ℕ) (X : P3) :
+    X ∈ WSet (evT T) n ↔ ∃ m ∈ wcoef n, X = (1 / 3 : ℝ) • evV (lin3n T m) := by
+  constructor
+  · rintro ⟨m, hm, rfl⟩
+    exact ⟨m, hm, by rw [lin3n, evV_lin]; rfl⟩
+  · rintro ⟨m, hm, rfl⟩
+    exact ⟨m, hm, by rw [lin3n, evV_lin]; rfl⟩
+
+theorem wnodes_bridge {RB : Set Tet} {BL : List HeptaAngles.Tet} {k : ℝ} (hk : 0 < k) (h : BodyRel RB BL k) (n : ℕ) :
+    wholeShellNodes RB n = {X | ∃ u ∈ wnodes BL n, X = (1 / (3 * k)) • evV u} := by
+  ext X
+  rw [wholeShellNodes_eq]
+  constructor
+  · rintro ⟨T, hT, hX⟩
+    obtain ⟨T', hT', T'', hp, e⟩ := h.1 T hT
+    have h1 : k • X ∈ WSet (scT k T) n := (WSet_scT k T n _).mpr ⟨X, hX, rfl⟩
+    rw [e, WSet_perm hp] at h1
+    obtain ⟨m, hm, e2⟩ := (mem_WSet_ev T' n _).mp h1
+    refine ⟨lin3n T' m, (mem_wnodes BL n _).mpr ⟨T', hT', m, hm, rfl⟩, ?_⟩
+    rw [← inv_smul_smul' hk.ne' X, e2, smul_smul]
+    congr 1; field_simp
+  · rintro ⟨u, hu, rfl⟩
+    obtain ⟨T', hT', m, hm, rfl⟩ := (mem_wnodes BL n _).mp hu
+    refine ⟨scT (1 / k) (evT T'), h.2 T' hT', ?_⟩
+    rw [WSet_scT]
+    refine ⟨(1 / 3 : ℝ) • evV (lin3n T' m), (mem_WSet_ev T' n _).mpr ⟨m, hm, rfl⟩, ?_⟩
     rw [smul_smul]
     congr 1; field_simp
 
@@ -687,40 +807,40 @@ theorem dod_rel : BodyRel dodecahedron.body HeptaAngles.dodecahedron.body ((5 : 
       exact ev_injective h2
     · intro h; rw [h, gam]
 
-theorem real_ico (n : ℕ) : angleCount icosahedron n = a1 HeptaAngles.icosahedron n := by
+theorem real_ico (n : ℕ) : angleCount icosahedron n = aw HeptaAngles.icosahedron n := by
   have hax : icosahedron.axis = evV HeptaAngles.icosahedron.axis :=
     show (![φ, 0, 1] : P3) = evV (gPhi, (0, 0), zI 1) from vec_eq (by evs) (by evs) (by evs)
   unfold angleCount
-  rw [hax, nodes_bridge one_pos ico_rel n]
+  rw [hax, wnodes_bridge one_pos ico_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
-theorem real_oct (n : ℕ) : angleCount octahedron n = a1 HeptaAngles.octahedron n := by
+theorem real_oct (n : ℕ) : angleCount octahedron n = aw HeptaAngles.octahedron n := by
   have hax : octahedron.axis = evV HeptaAngles.octahedron.axis :=
     show (![1, 0, 0] : P3) = evV (zI 1, (0, 0), (0, 0)) from vec_eq (by evs) (by evs) (by evs)
   unfold angleCount
-  rw [hax, nodes_bridge one_pos oct_rel n]
+  rw [hax, wnodes_bridge one_pos oct_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
-theorem real_tet (n : ℕ) : angleCount tetrahedron n = a1 HeptaAngles.tetrahedron n := by
+theorem real_tet (n : ℕ) : angleCount tetrahedron n = aw HeptaAngles.tetrahedron n := by
   have hax : tetrahedron.axis = evV HeptaAngles.tetrahedron.axis :=
     show (![1, 1, 1] : P3) = evV (zI 1, zI 1, zI 1) from vec_eq (by evs) (by evs) (by evs)
   unfold angleCount
-  rw [hax, nodes_bridge one_pos tet_rel n]
+  rw [hax, wnodes_bridge one_pos tet_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
-theorem real_cube (n : ℕ) : angleCount cube n = a1 HeptaAngles.cube n := by
+theorem real_cube (n : ℕ) : angleCount cube n = aw HeptaAngles.cube n := by
   have hax : cube.axis = evV HeptaAngles.cube.axis :=
     show (![1, 1, 1] : P3) = evV (zI 1, zI 1, zI 1) from vec_eq (by evs) (by evs) (by evs)
   unfold angleCount
-  rw [hax, nodes_bridge (by norm_num) cube_rel n]
+  rw [hax, wnodes_bridge (by norm_num) cube_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
-theorem real_dod (n : ℕ) : angleCount dodecahedron n = a1 HeptaAngles.dodecahedron n := by
+theorem real_dod (n : ℕ) : angleCount dodecahedron n = aw HeptaAngles.dodecahedron n := by
   have hax : dodecahedron.axis = evV HeptaAngles.dodecahedron.axis :=
     show (![φ, 0, 1 / φ] : P3) = evV (gPhi, (0, 0), gInv) from
       vec_eq (by evs) (by evs) (by rw [one_div_phi]; simp [ev, gInv]; ring)
   unfold angleCount
-  rw [hax, nodes_bridge (by norm_num) dod_rel n]
+  rw [hax, wnodes_bridge (by norm_num) dod_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
 /-! ### The formulas -/
@@ -760,12 +880,12 @@ theorem fO_eq (n : ℕ) : HeptaFormula.fO n = octahedronFormula n := by
   unfold HeptaFormula.fO octahedronFormula HeptaFormula.phiSum
   rw [listSum_eq Nat.totient 2 (n + 1) _ Even even_iff, listSum_eq Nat.totient 3 (2 * n + 3) _ Odd odd_iff]
 
-theorem fT_eq (n : ℕ) : HeptaFormula.fT n = tetrahedronFormula n := by
-  unfold HeptaFormula.fT tetrahedronFormula HeptaFormula.psi
+theorem fTW_eq (n : ℕ) : HeptaFormula.fTW n = tetrahedronFormula n := by
+  unfold HeptaFormula.fTW tetrahedronFormula HeptaFormula.psi
   rw [phiSum_any]
   unfold HeptaFormula.phiSum
   rw [listSum_eq Nat.totient (n + 2) (2 * n + 3) _ Odd odd_iff,
-    listSum_eq Nat.totient (n + 2) (2 * n) _ (fun m => Even m ∧ m % 6 = 2 * n % 6)
+    listSum_eq Nat.totient (n + 2) (2 * n) _ (fun m => Even m ∧ (m % 6 = 2 * n % 6 ∨ m % 6 = (2 * n + 4) % 6))
       (fun m => by simp [HeptaFormula.isEven, Nat.even_iff])]
   ring
 
@@ -811,27 +931,29 @@ lemma icoRef_ev : icoRef = (1 / (3 * (1 : ℝ))) • evV HeptaAngles.icoRef := b
 end Bridge
 
 theorem dodecahedron_terms : (List.range 14).map (angleCount dodecahedron) =
-    [162, 516, 1140, 1872, 3168, 4584, 6012, 8136, 10308, 12552, 15492, 18456, 21540, 25296] := by
+    [162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892] := by
   have e : List.range 14 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] := by decide
   rw [e]
   simp only [List.map_cons, List.map_nil, Bridge.real_dod]
-  rw [HeptaGnomon.gnomon_R1_0, HeptaGnomon.gnomon_R1_1, HeptaGnomon.gnomon_R1_2, HeptaGnomon.gnomon_R1_3,
-    HeptaGnomon.gnomon_R1_4, HeptaGnomon.gnomon_R1_5, HeptaGnomon.gnomon_R1_6, HeptaGnomon.gnomon_R1_7,
-    HeptaGnomon.gnomon_R1_8, HeptaGnomon.gnomon_R1_9, HeptaGnomon.gnomon_R1_10, HeptaGnomon.gnomon_R1_11,
-    HeptaGnomon.gnomon_R1_12, HeptaGnomon.gnomon_R1_13]
-theorem icosahedron_terms : (List.range 8).map (angleCount icosahedron) =
-    [50, 140, 300, 500, 820, 1200, 1560, 2120] := by
-  have e : List.range 8 = [0, 1, 2, 3, 4, 5, 6, 7] := by decide
+  rw [HeptaGnomon.whole_dod_0, HeptaGnomon.whole_dod_1, HeptaGnomon.whole_dod_2, HeptaGnomon.whole_dod_3,
+    HeptaGnomon.whole_dod_4, HeptaGnomon.whole_dod_5, HeptaGnomon.whole_dod_6, HeptaGnomon.whole_dod_7,
+    HeptaGnomon.whole_dod_8, HeptaGnomon.whole_dod_9, HeptaGnomon.whole_dod_10, HeptaGnomon.whole_dod_11,
+    HeptaGnomon.whole_dod_12, HeptaGnomon.whole_dod_13]
+theorem icosahedron_terms : (List.range 13).map (angleCount icosahedron) =
+    [50, 160, 380, 680, 1140, 1700, 2280, 3100, 3980, 4900, 6020, 7220, 8440] := by
+  have e : List.range 13 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] := by decide
   rw [e]
   simp only [List.map_cons, List.map_nil, Bridge.real_ico]
-  rw [HeptaAngles.ico_R1_0, HeptaAngles.ico_R1_1, HeptaAngles.ico_R1_2, HeptaAngles.ico_R1_3, HeptaAngles.ico_R1_4,
-    HeptaAngles.ico_R1_5, HeptaAngles.ico_R1_6, HeptaAngles.ico_R1_7]
+  rw [HeptaGnomon.whole_ico_0, HeptaGnomon.whole_ico_1, HeptaGnomon.whole_ico_2, HeptaGnomon.whole_ico_3,
+    HeptaGnomon.whole_ico_4, HeptaGnomon.whole_ico_5, HeptaGnomon.whole_ico_6, HeptaGnomon.whole_ico_7,
+    HeptaGnomon.whole_ico_8, HeptaGnomon.whole_ico_9, HeptaGnomon.whole_ico_10, HeptaGnomon.whole_ico_11,
+    HeptaGnomon.whole_ico_12]
 theorem octahedron_formula (n : ℕ) : angleCount octahedron n = octahedronFormula n := by
-  rw [Bridge.real_oct, HeptaFormula.octahedron_formula_all, Bridge.fO_eq]
+  rw [Bridge.real_oct, HeptaFormula.octahedron_whole, Bridge.fO_eq]
 theorem tetrahedron_formula (n : ℕ) : angleCount tetrahedron n = tetrahedronFormula n := by
-  rw [Bridge.real_tet, HeptaFormula.tetrahedron_formula_all, Bridge.fT_eq]
+  rw [Bridge.real_tet, HeptaFormula.tetrahedron_whole, Bridge.fTW_eq]
 theorem cube_formula (n : ℕ) : angleCount cube n = cubeFormula n := by
-  rw [Bridge.real_cube, HeptaFormula.cube_formula_all, Bridge.fC_eq]
+  rw [Bridge.real_cube, HeptaFormula.cube_whole, Bridge.fC_eq]
 theorem face_planes : (∀ c ∈ dodCentres, ∀ v ∈ dodCorners, v ⬝ᵥ c ≤ c ⬝ᵥ c) ∧
     (∀ c ∈ cubeCentres, ∀ v ∈ cubeCorners, v ⬝ᵥ c ≤ c ⬝ᵥ c) := by
   constructor

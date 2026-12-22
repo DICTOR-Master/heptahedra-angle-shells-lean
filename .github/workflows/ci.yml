@@ -88,7 +88,7 @@ jobs:
       - name: Check Lean source requirements before builds
         run: python3 scripts/check-lean-sources.py
       - name: Give the Lean build memory headroom
-        # The term modules are decided by the kernel; the heaviest (HeptaGnomon.Terms.D13) needs about 18 GB.
+        # The term modules are decided by the kernel; the heaviest (HeptaGnomon.WTerms.D13) needs about 25 GB.
         # Built side by side they starve the runner, which then loses contact. Swap goes on the larger disk when there is one.
         run: |
           sudo sysctl -w vm.overcommit_memory=1

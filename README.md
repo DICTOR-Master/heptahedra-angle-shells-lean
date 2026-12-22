@@ -9,12 +9,13 @@ DICTO DOI: [__P126V5__](https://doi.org/__P126V5__); all versions
 parallelepiped cut through its centre, a space-filling type found by Goldberg (*On the space-filling heptahedra*,
 Geom. Dedicata 7 (1978) 175–184); for the regular tetrahedron the piece and its tiling are in Conway and Torquato
 (*Packing, tiling, and covering with tetrahedra*, PNAS 103 (2006) 10612–10617). Paper #126 builds each Platonic solid
-from such pieces round its centre and continues the build outwards in shells. New: looking along an axis through a
-corner of the solid, the number of distinct angles round the axis at which the corners of the shell-`n` pieces lie, proved
-exactly: the terms for the dodecahedron (shells 0 to 13) and the icosahedron (shells 0 to 7), and for the octahedron,
-the tetrahedron and the cube a formula for every shell as a sum of Euler's totient. Question answered: how many
-distinct angles round the axis does shell `n` show? For the three solids with rational coordinates, a totient formula
-for every `n`; for the two with the golden ratio, the first terms.
+from such pieces round its centre and continues the build outwards in shells whose windows the same pieces, turned,
+fill exactly (its Theorems 7–8: the whole shells). New: looking along an axis through a corner of the solid, the number
+of distinct angles round the axis at which the corners of the pieces of whole shell `n` lie, proved exactly: the terms
+for the dodecahedron (whole shells 0 to 13) and the icosahedron (whole shells 0 to 12), and for the octahedron, the
+tetrahedron and the cube a formula for every whole shell as a sum of Euler's totient. Question answered: how many
+distinct angles round the axis does whole shell `n` show? For the three solids with rational coordinates, a totient
+formula for every `n`; for the two with the golden ratio, the first terms.
 
 Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code); see `formalization.yaml`,
 section `automation`.
@@ -35,11 +36,16 @@ All in `Challenge.lean`, in real 3-space with the centre `O` at the origin (`φ`
   (`pieceCorners`) are `O` and `(2/3) Tx + (1/3) Ty` for `x = 1, 2, 3` and `y ≠ x` in `0, 1, 2, 3` (`T0 = O`).
 - **Shell `n`**: the pieces moved by `(2/3)(a T1 + b T2 + c T3)`, `a + b + c = n`, `a, b, c` whole numbers ≥ 0, each piece
   along the corners of its own tetrahedron. `shellNodes B n` is the set of all corners of the shell-`n` pieces.
+- **The turned window fillers** (#126 Theorem 7(b)): the point reflection of the piece in the centre `(1/3)(T1 + T2 + T3)`
+  of its parallelepiped (a corner `Y` goes to `(2/3)(T1 + T2 + T3) − Y`), moved by `(2/3)(a T1 + b T2 + c T3)` with
+  `a + b + c = n − 1`: the window pieces that come in with shell `n` (`windowNodes`; none for `n = 0`).
+- **Whole shell `n`** (#126 Theorem 8, skin `n`): shell `n` together with its window fillers; whole shell 0 is the body.
+  `wholeShellNodes B n` is the set of all corners of its pieces.
 - **The axis**: the line from `O` through the corner `A` = `(φ, 0, 1/φ)` (dodecahedron), `(φ, 0, 1)` (icosahedron),
   `(1, 1, 1)` (cube, tetrahedron), `(1, 0, 0)` (octahedron).
 - **The angle** of a node `X`: the ray of `perp A X`, its projection on the plane through `O` perpendicular to the axis.
   Nodes on the axis (`perp A X = 0`) are left out. `angleCount s n` is the number of distinct rays over the nodes of
-  shell `n`.
+  whole shell `n`.
 
 ## The result
 
@@ -47,13 +53,13 @@ All in `Challenge.lean`, in real 3-space with the centre `O` at the origin (`φ`
 
 | Lean theorem (`HeptaShells.`) | Statement |
 |---|---|
-| `dodecahedron_terms` | shells 0 to 13: 162, 516, 1140, 1872, 3168, 4584, 6012, 8136, 10308, 12552, 15492, 18456, 21540, 25296 |
-| `icosahedron_terms` | shells 0 to 7: 50, 140, 300, 500, 820, 1200, 1560, 2120 |
+| `dodecahedron_terms` | whole shells 0 to 13: 162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892 |
+| `icosahedron_terms` | whole shells 0 to 12: 50, 160, 380, 680, 1140, 1700, 2280, 3100, 3980, 4900, 6020, 7220, 8440 |
 | `octahedron_formula` | every `n`: `4 (1 + Σ φ(m) [m even, 2 ≤ m ≤ n + 1] + Σ φ(m) [m odd, 3 ≤ m ≤ 2n + 3])` |
-| `tetrahedron_formula` | every `n`: `3 (1 + Σ φ(m) [2 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3] + Σ φ(m) [m even, n + 2 ≤ m ≤ 2n, m ≡ 2n mod 6])` |
+| `tetrahedron_formula` | every `n`: `3 (1 + Σ φ(m) [2 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3] + Σ φ(m) [m even, n + 2 ≤ m ≤ 2n, m ≡ 2n or 2n + 4 mod 6])` |
 | `cube_formula` | every `n`: `6 (1 + Σ φ(m) [2 ≤ m ≤ 2n + 3] + 2 Σ q(m) [m odd, 2n + 5 ≤ m ≤ 4n + 5])`, `q(m)` the number of `1 ≤ r ≤ m/4` prime to `m` |
 | `icosahedron_nearest_corners` | the five corners `(0, 1, φ), (0, −1, φ), (1, −φ, 0), (φ, 0, −1), (1, φ, 0)` have `v · A = φ`, and two thirds of each is a node of shell 0; all corners have the length of `A`; every other corner except `A` has `v · A < φ` |
-| `icosahedron_reference` | the node `(2/3) A + (1/3)(0, 1, φ)` is a node of shell 0 off the axis; among the nodes of shell 0 off the axis its projection is shortest, and among those of equal length it has the largest product with `A`; its projection spans the same ray as that of `(0, 1, φ)`. Not stated: that it is the only such node |
+| `icosahedron_reference` | the node `(2/3) A + (1/3)(0, 1, φ)` is a node of shell 0 (the body) off the axis; among the nodes of shell 0 off the axis its projection is shortest, and among those of equal length it has the largest product with `A`; its projection spans the same ray as that of `(0, 1, φ)`. Not stated: that it is the only such node |
 | `icosahedron_opening` | the projections of the five corners have equal nonzero length; the `k`-th makes with the first the angle of cosine `cos(2πk/5)`, turning counter-clockwise seen from `A` (triple product with `A` positive for `k = 1, 2`, negative for `k = 3, 4`): they lie at 0°, 72°, 144°, 216°, 288° |
 | `face_planes` | each stated face centre `c` of the dodecahedron and of the cube has `v · c ≤ c · c` for every corner `v` |
 
@@ -65,29 +71,43 @@ The library proves the counts in an exact model with coordinates in `ℤ[φ]` (p
 
 - `HeptaAngles`: exact arithmetic and exact sign in `ℤ[φ]`; a canonical key of a direction, equal for two nonzero
   vectors exactly when one is a positive real multiple of the other; the count of distinct keys of a list, checked by
-  the kernel from a sorted list; the solids, bodies and nodes generated by rule; the icosahedron terms and opening.
+  the kernel from a sorted list; the solids, bodies and nodes generated by rule; the opening of the icosahedron.
+  `HeptaAngles.Whole`: the coefficient triples of a whole shell. With the common factor 3 a node is
+  `m1 T1 + m2 T2 + m3 T3`; the shell pieces give `m = 2k + o` (`k` a composition of `n`, `o` a corner offset), the turned
+  fillers `m = 2k + (2, 2, 2) − o` (`k` a composition of `n − 1`).
 - `HeptaFormula`: for the octahedron, tetrahedron and cube the projected nodes lie in a plane lattice; the directions
   are counted sector by sector as reduced pairs (a Farey count), which gives the totient sums for every `n`.
-- `HeptaGnomon`: for the dodecahedron the circle of directions is cut into twelve cones and their walls, carried into
-  one another by the symmetries of the solid that keep the axis; one cone and one wall of each kind are counted by the
-  kernel for each shell. The count of a region is checked tetrahedron by tetrahedron (`HeptaGnomon.Blocks`): a tetrahedron
-  whose three corners lie on the wrong side of the region has no node in it and is left out, which leaves 10 of the 60
-  tetrahedra for the cone and 14 and 22 for the walls.
+  `HeptaFormula.Whole` does this for whole shells. The fillers add triples with all entries even and at least 2 and sum
+  `2n + 4`, and triples with one odd entry and sum `2n + 1`. For the octahedron and the cube these give no new direction
+  (they satisfy the same lattice conditions as the shell pieces), so the formulas are unchanged. For the tetrahedron, the
+  triples of sum `2n + 1` in the piece opposite the axis corner, with the odd entry at that corner, give the new class
+  `p + q` even, `p + q ≤ 2n`, `p + q ≡ 2n + 4 (mod 6)` of reduced pairs.
+- `HeptaGnomon`: the circle of directions is cut into regions given by signs of coordinates `p · m`, and each region is
+  counted by the kernel tetrahedron by tetrahedron (`HeptaGnomon.Blocks`): a tetrahedron whose three corners lie on the
+  wrong side of a condition has no node in the region and is left out. `HeptaGnomon.Whole`: a region splits into its
+  three parts with one more coordinate positive, negative or zero (`region_split`). For the dodecahedron, the
+  symmetries that keep the axis carry each whole shell into itself, so the count is 12 cones and 6 walls of each kind,
+  one of each counted (10, 14 and 22 of the 60 tetrahedra live). For the icosahedron, the nine sign classes of two
+  coordinates (four quadrants, four half-lines and the origin) are counted (8 or 10 of the 20 tetrahedra live).
 
 `Solution.lean` (section `Bridge`) shows that the real definitions above are that model: the corner sets are the
 images of the exact lists under the injective map `ℤ[φ] → ℝ`; each real body is the exact body up to the order of
-`T1, T2, T3` and a common scale; the nodes of shell `n` are the exact nodes divided by a positive number; and two
-projections span the same ray exactly when their exact keys agree.
+`T1, T2, T3` and a common scale; the nodes of whole shell `n` (shell pieces and turned fillers) are the exact nodes
+divided by a positive number (`wnodes_bridge`); and two projections span the same ray exactly when their exact keys
+agree.
 
 ## Scope
 
-Not formalised: the second reading of the count (only the corners that are no corner of an earlier shell; mentioned in
-a comment only); the icosahedron formula for every shell; the dodecahedron beyond shell 13 and any formula for the
-dodecahedron; other axes, and the independence of the counts from the corner chosen for the axis and from the size and
-position of the solid; that the ten listed corners are the corners of the cut piece as a solid, and that the stated
-face centres are the centroids of the faces (`face_planes` proves only that each is the foot of a plane bounding the
-solid); the numbers of body pieces; the rotation by 72° that turns the five corners of the icosahedron into one another.
-`Set.ncard` is 0 for an infinite set; every stated value is positive.
+Not formalised: counts on the shells without the turned window fillers; the second reading of the
+count (only the corners that are no corner of an earlier whole shell); the icosahedron formula for every whole shell (a
+conjecture, fitted on 101 computed terms: `a(0) = 50`, and for `n ≥ 1`
+`a(n) = 10 (⌊9n²/2⌋ + 2n + 4 − 2[3 | n] + Σ φ(m) [3 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3])`); the
+dodecahedron beyond whole shell 13 and any formula for the dodecahedron; other axes, and the independence of the counts
+from the corner chosen for the axis and from the size and position of the solid; that the ten listed corners are the
+corners of the cut piece as a solid, and that the stated face centres are the centroids of the faces (`face_planes`
+proves only that each is the foot of a plane bounding the solid); that the whole shells fill the solid scaled by
+`2(n + 1)/3` without overlap (#126 Theorem 7(c)); the numbers of body pieces; the rotation by 72° that turns the five
+corners of the icosahedron into one another. `Set.ncard` is 0 for an infinite set; every stated value is positive.
 
 DICTO's entry for the same paper, heptahedra-carbon-cages-lean (registered on Palomar as PALOMAR-2026-12-04-000069),
 formalises the cut piece as a solid, its tiling and the shells; no definition or library module of it is used here.
@@ -102,18 +122,23 @@ bash scripts/build-serial.sh
 CON_RON_JOBS=1 bash scripts/verify-comparator.sh
 ```
 
-The term modules are decided by the kernel and are heavy: the largest (`HeptaGnomon.Terms.D13`, the dodecahedron at
-shell 13) needs about 18 GB of memory in the build, and the comparator about 24 GB (con-ron, one job).
+The term modules are decided by the kernel and are heavy: the largest (`HeptaGnomon.WTerms.D13`, the dodecahedron at
+whole shell 13, and `HeptaGnomon.WTerms.I12`, the icosahedron at whole shell 12) need about 25 GB and 20 GB of memory in
+the build, and their largest declarations about 35 GB in con-ron (one job) and 18 GB in NanoDa.
 `scripts/build-serial.sh` builds the term modules one at a time; `lake build` alone would start several side by side.
 For that reason the build, documentation and comparator jobs of the CI workflow run on request only.
 
 `Solution.lean` repeats the definitions and statements of `Challenge.lean` word for word
 (`python3 scripts/compare_statements.py Challenge.lean Solution.lean` checks it). Axioms: `propext`,
 `Classical.choice`, `Quot.sound` only; no `sorry` outside `Challenge.lean`, no `native_decide`, no `axiom`.
-Controls, run outside the repository on the entry's Lean files: each of these changed statements is rejected — a term
-changed by one (dodecahedron shell 13, icosahedron shell 7); the dodecahedron counted about the axis of the icosahedron
-and the cube about the axis of the octahedron; the second reading's value 1110 in place of 1140 at the dodecahedron's
-shell 2; a changed coefficient in each formula. `CLAIMS.md` maps every claim to the theorems that prove it.
+Controls, run outside the repository on the entry's Lean files, are all rejected: the term of the shell without its
+window fillers in place of the whole-shell term (icosahedron whole shell 1: 140 for 160; dodecahedron whole shell 1:
+516 for 648, also as a changed `dodecahedron_terms`; tetrahedron whole shell 4: 108 for 114); the whole-shell term 114
+claimed for whole shell 4 of the tetrahedron with the fillers of the body tetrahedron opposite the axis corner left out
+(that count is 108, which is accepted); a term changed by one (octahedron whole shell 3; one icosahedron region at
+whole shell 5; the last term of `icosahedron_terms`); the tetrahedron formula without the new class
+`m ≡ 2n + 4 (mod 6)`. Leaving out the fillers of any single other body tetrahedron, or any single filler piece, leaves
+the counts tested unchanged: each direction is carried by several pieces. `CLAIMS.md` maps every claim to the theorems that prove it.
 
 The statements and proofs were written with an AI agent (Claude Code); no independent human line-by-line audit; the
 paper has not had human peer review.
