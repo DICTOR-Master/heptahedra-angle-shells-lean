@@ -16,7 +16,7 @@ from such pieces round its centre and continues the build outwards in shells who
 fill exactly (its Theorems 7–8: the whole shells). New: looking along an axis through a corner of the solid, the number
 of distinct angles round the axis at which the corners of the pieces of whole shell `n` lie, proved exactly: the terms
 for the dodecahedron (whole shells 0 to 13) and the icosahedron (whole shells 0 to 12), and for the octahedron, the
-tetrahedron and the cube a formula for every whole shell as a sum of Euler's totient. Question answered: how many
+tetrahedron and the cube a formula for every whole shell as a sum of Euler's totient (the cube formula also counts the `r ≤ m/4` prime to `m`). Question answered: how many
 distinct angles round the axis does whole shell `n` show? For the three solids with rational coordinates, a totient
 formula for every `n`; for the two with the golden ratio, the first terms.
 

@@ -25,7 +25,7 @@ project:
     icosahedron, whole shells 0 to 12 (50, 160, 380, 680, 1140, 1700, 2280,
     3100, 3980, 4900, 6020, 7220, 8440); and for the octahedron, the
     tetrahedron and the cube a closed formula for every whole shell n as a
-    sum of Euler's totient. It also proves that the five corners of the
+    sum of Euler's totient (the cube formula also counts the r <= m/4 prime to m). It also proves that the five corners of the
     icosahedron next to A lie at 0, 72, 144, 216 and 288 degrees round the
     axis, counter-clockwise seen from A, with 0 at the stated reference
     node. The counts are proved in an exact model with coordinates in
@@ -197,11 +197,11 @@ review:
   reviewers:
     - "none"
   notes: >-
-    The statement file was compared with #126 Version 4, Theorems 7-8 (correspondence
-    table in README.md). Outside the repository, on the entry's Lean files:
+    The statement file was compared with #126 Version 4, Theorems 7-8 (the definitions
+    listed in README.md). Outside the repository, on the entry's Lean files:
     copies of statements with the term of the shell without its window
     fillers in place of a whole-shell term, with a whole-shell term
-    computed with one window filler missing, with a term changed by one,
+    claimed when the fillers of one body tetrahedron are left out, with a term changed by one,
     and with the tetrahedron formula without the class m = 2n + 4 (mod 6) are rejected (README.md,
     Checking). The paper has not had human peer review.
 
