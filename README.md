@@ -1,9 +1,12 @@
 # Angles Round the Axis, Shell by Shell: the Heptahedra Builds of the Five Platonic Solids in Lean
 
-A Lean 4 / Mathlib formalisation of the section "Angles round the axis, shell by shell" of **DICTO's paper #126**,
-*The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Version 5,
-DICTO DOI: [__P126V5__](https://doi.org/__P126V5__); all versions
-[10.5281/zenodo.24698637](https://doi.org/10.5281/zenodo.24698637)).
+A Lean 4 / Mathlib formalisation of angle counts on the heptahedra builds of **DICTO's paper #126**,
+*The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space* (Version 4,
+DICTO DOI: [10.5281/zenodo.24830778](https://doi.org/10.5281/zenodo.24830778); all versions
+[10.5281/zenodo.24698637](https://doi.org/10.5281/zenodo.24698637)). The pieces, the shells and the turned window
+fillers are those of #126 (Theorems 7-8); the counts are new in this entry.
+
+Repository: https://github.com/DICTOR-Master/heptahedra-angle-shells-lean
 
 **Known, new, and the question answered.** Known: a tetrahedron cut at three corners by a third is half of a
 parallelepiped cut through its centre, a space-filling type found by Goldberg (*On the space-filling heptahedra*,

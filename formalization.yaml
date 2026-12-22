@@ -31,8 +31,9 @@ project:
     node. The counts are proved in an exact model with coordinates in
     Z[phi] (terms decided by the Lean kernel region by region; formulas by
     a lattice argument), and a bridge shows that the readable real
-    definitions are that model. This formalises the section "Angles round
-    the axis, shell by shell" of DICTO's paper #126, Version 5.
+    definitions are that model. The pieces, shells and window fillers are
+    those of DICTO's paper #126, Version 4 (Theorems 7-8); the counts are
+    new in this entry.
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -44,16 +45,17 @@ classification:
   msc2020: ["52B10", "52C07", "11A25"]
 
 sources:
-  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 5; the section \"Angles round the axis, shell by shell\")"
+  - title: "The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space (paper #126, Version 4)"
     authors:
       - "DICTO"
-    id: "doi:__P126V5__"
+    id: "doi:10.5281/zenodo.24830778"
     type: "paper"
-    location: "https://doi.org/__P126V5__ (all versions: https://doi.org/10.5281/zenodo.24698637)"
+    location: "https://doi.org/10.5281/zenodo.24830778 (all versions: https://doi.org/10.5281/zenodo.24698637)"
     relationship: "formalizes"
     note: >-
-      Formalised from that section, counting all corners of the pieces of
-      whole shell n (with the turned window fillers, #126 Theorems 7-8): the
+      The pieces, the shells and the turned window fillers (Theorems 7-8)
+      are formalised from this paper; the counts are new in this entry,
+      counting all corners of the pieces of whole shell n (with the turned window fillers, #126 Theorems 7-8): the
       terms of the dodecahedron for whole shells 0 to 13 and of the
       icosahedron for whole shells 0 to 12; the formulas of the octahedron,
       the tetrahedron and the cube for every whole shell; the opening of the
@@ -61,7 +63,7 @@ sources:
       reading (only the corners that are no corner of an earlier whole
       shell); the icosahedron formula for every whole shell (a conjecture);
       the dodecahedron beyond whole shell 13 and any formula for the
-      dodecahedron. The other sections of the paper are not part of this
+      dodecahedron. The other results of the paper are not part of this
       entry.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
@@ -194,7 +196,7 @@ review:
   reviewers:
     - "none"
   notes: >-
-    The statement file was compared with the section of #126 (correspondence
+    The statement file was compared with #126 Version 4, Theorems 7-8 (correspondence
     table in README.md). Outside the repository, on the entry's Lean files:
     copies of statements with the term of the shell without its window
     fillers in place of a whole-shell term, with a whole-shell term
@@ -205,47 +207,47 @@ review:
 alignment:
   namespace: "HeptaShells"
   statements:
-    - source: "#126 Version 5, section \"Angles round the axis, shell by shell\": the dodecahedron terms"
+    - source: "new in this entry, on the whole shells of #126 Version 4 (Theorems 7-8): the dodecahedron terms"
       lean: "HeptaShells.dodecahedron_terms"
       module: "Challenge"
       status: "proved"
       note: "Whole shells 0 to 13 only (with the turned window fillers, #126 Theorems 7-8), axis through the corner (phi, 0, 1/phi), all corners of the pieces of whole shell n off the axis: 162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892."
-    - source: "#126 Version 5, same section: the icosahedron terms"
+    - source: "new in this entry, on #126 Version 4: the icosahedron terms"
       lean: "HeptaShells.icosahedron_terms"
       module: "Challenge"
       status: "proved"
       note: "Whole shells 0 to 12 only (with the turned window fillers, #126 Theorems 7-8), axis through the corner (phi, 0, 1), all corners of the pieces of whole shell n off the axis: 50, 160, 380, 680, 1140, 1700, 2280, 3100, 3980, 4900, 6020, 7220, 8440."
-    - source: "#126 Version 5, same section: the octahedron formula"
+    - source: "new in this entry, on #126 Version 4: the octahedron formula"
       lean: "HeptaShells.octahedron_formula"
       module: "Challenge"
       status: "proved"
       note: "Every whole shell n >= 0 (with the turned window fillers, #126 Theorems 7-8), axis through the corner (1, 0, 0): the count is 4 (1 + sum of totient(m) over even m in [2, n + 1] + sum of totient(m) over odd m in [3, 2n + 3])."
-    - source: "#126 Version 5, same section: the tetrahedron formula"
+    - source: "new in this entry, on #126 Version 4: the tetrahedron formula"
       lean: "HeptaShells.tetrahedron_formula"
       module: "Challenge"
       status: "proved"
       note: "Every whole shell n >= 0 (with the turned window fillers, #126 Theorems 7-8), axis through the corner (1, 1, 1): the count is 3 (1 + sum of totient(m) over m in [2, n + 1] + sum over odd m in [n + 2, 2n + 3] + sum over even m in [n + 2, 2n] with m congruent to 2n or to 2n + 4 modulo 6)."
-    - source: "#126 Version 5, same section: the cube formula"
+    - source: "new in this entry, on #126 Version 4: the cube formula"
       lean: "HeptaShells.cube_formula"
       module: "Challenge"
       status: "proved"
       note: "Every whole shell n >= 0 (with the turned window fillers, #126 Theorems 7-8), axis through the corner (1, 1, 1): the count is 6 (1 + sum of totient(m) over m in [2, 2n + 3] + 2 times the sum over odd m in [2n + 5, 4n + 5] of the number of 1 <= r <= m/4 prime to m)."
-    - source: "#126 Version 5, same section: the face centres used for the cube and the dodecahedron"
+    - source: "new in this entry, on #126 Version 4: the face centres used for the cube and the dodecahedron"
       lean: "HeptaShells.face_planes"
       module: "Challenge"
       status: "proved"
       note: "For each stated face centre c of the dodecahedron and of the cube, every corner v of the solid has v . c <= c . c. It does not prove that c is the centroid of a face."
-    - source: "#126 Version 5, same section: the opening of the icosahedron, the five corners next to the axis"
+    - source: "new in this entry, on #126 Version 4: the opening of the icosahedron, the five corners next to the axis"
       lean: "HeptaShells.icosahedron_nearest_corners"
       module: "Challenge"
       status: "proved"
       note: "The five listed corners are corners of the icosahedron with v . A = phi, and two thirds of each is a node of shell 0; all corners have the length of A; every corner other than A and these five has v . A < phi."
-    - source: "#126 Version 5, same section: the opening of the icosahedron, the reference node"
+    - source: "new in this entry, on #126 Version 4: the opening of the icosahedron, the reference node"
       lean: "HeptaShells.icosahedron_reference"
       module: "Challenge"
       status: "proved"
       note: "The node (2/3) A + (1/3) b0 (b0 the first of the five corners) is a node of shell 0 off the axis; among the nodes of shell 0 off the axis its projection is shortest, and among those of equal length it has the largest product with A; its projection spans the same ray as that of b0. Not stated: that it is the only such node."
-    - source: "#126 Version 5, same section: the opening of the icosahedron, 0, 72, 144, 216, 288 degrees"
+    - source: "new in this entry, on #126 Version 4: the opening of the icosahedron, 0, 72, 144, 216, 288 degrees"
       lean: "HeptaShells.icosahedron_opening"
       module: "Challenge"
       status: "proved"

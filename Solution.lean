@@ -38,8 +38,9 @@ public import HeptaGnomon.WTerms.D13
 # Angles round the axis, shell by shell: the heptahedra builds of the five Platonic solids (proofs)
 
 The definitions and statements of `Challenge.lean`, word for word, with proofs. Source: DICTO, *The DICTO Heptahedra:
-Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 5 (DICTO DOI: __P126V5__; all
-versions: 10.5281/zenodo.24698637), the section "Angles round the axis, shell by shell".
+Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 4 (DICTO DOI: 10.5281/zenodo.24830778; all
+versions: 10.5281/zenodo.24698637): the pieces, the shells and the turned window fillers (Theorems 7-8). The angle
+counts are new in this entry.
 
 The library (`HeptaAngles`, `HeptaFormula`, `HeptaGnomon`) proves the counts for an exact model with coordinates in
 `ℤ[φ]`. The section `Bridge` below shows that the real definitions of this file are that model: the real corner sets

@@ -6,8 +6,8 @@ public import Mathlib
 
 Statement surface: definitions and theorem statements only, every proof `sorry`; the proofs are in `Solution.lean`.
 Source: DICTO, *The DICTO Heptahedra: Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126,
-Version 5 (DICTO DOI: __P126V5__; all versions: 10.5281/zenodo.24698637), the section "Angles round the axis, shell by
-shell".
+Version 4 (DICTO DOI: 10.5281/zenodo.24830778; all versions: 10.5281/zenodo.24698637): the pieces, the shells and the turned
+window fillers (Theorems 7-8). The angle counts are new in this entry.
 
 **The pieces** (paper #126). Join the centre `O` of a Platonic solid to its faces: one tetrahedron `O, T1, T2, T3` per
 triangle face (`T1, T2, T3` its corners), and for the cube and the dodecahedron one tetrahedron per edge of each face
