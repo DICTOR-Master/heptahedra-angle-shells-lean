@@ -128,6 +128,18 @@ def tetrahedronFormula (n : ℕ) : ℕ :=
   3 * (1 + (∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + (∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient)
     + ∑ m ∈ (Finset.Icc (n + 2) (2 * n)).filter (fun m => Even m ∧ (m % 6 = 2 * n % 6 ∨ m % 6 = (2 * n + 4) % 6)),
       m.totient)
+/-- The icosahedron formula: 50 for whole shell 0; for `n ≥ 1`,
+`10 (⌊9n²/2⌋ + 2n + 4 - 2 [3 ∣ n] + Σ_{m=3}^{n+1} φ(m) + Σ_{odd m ∈ [n+2, 2n+3]} φ(m))`. -/
+def icosahedronFormula (n : ℕ) : ℕ :=
+  if n = 0 then 50 else
+    10 * (9 * n ^ 2 / 2 + 2 * n + 4 - (if 3 ∣ n then 2 else 0) + (∑ m ∈ Finset.Icc 3 (n + 1), m.totient)
+      + ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient)
+/-- The dodecahedron bound: 162 for whole shell 0; for `n ≥ 1`,
+`12 Ψ(n) + 216 n² + 258 n + 129 + 3 (-1)ⁿ - 120 [3 ∣ n]`, `Ψ(n) = Σ_{m=2}^{n+1} φ(m) + Σ_{odd m ∈ [n+2, 2n+3]} φ(m)`. -/
+def dodecahedronBound (n : ℕ) : ℤ :=
+  if n = 0 then 162 else
+    12 * (((∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient : ℕ) : ℤ)
+      + 216 * n ^ 2 + 258 * n + 129 + 3 * (-1) ^ n - 120 * (if 3 ∣ n then 1 else 0)
 /-- The number of `1 ≤ r ≤ m / 4` prime to `m`. -/
 def quarter (m : ℕ) : ℕ := ((Finset.Icc 1 (m / 4)).filter (fun r => Nat.Coprime r m)).card
 /-- The cube formula. -/
@@ -139,6 +151,113 @@ noncomputable def icoBeam : Fin 5 → P3 := ![![0, 1, φ], ![0, -1, φ], ![1, -�
 noncomputable def icoP (k : Fin 5) : P3 := perp icosahedron.axis (icoBeam k)
 /-- The reference node of the icosahedron: `(2/3) A + (1/3) icoBeam 0`. -/
 noncomputable def icoRef : P3 := (2 / 3 : ℝ) • icosahedron.axis + (1 / 3 : ℝ) • icoBeam 0
+/-- The moves of the outward pieces of whole shell `n` that come from one body piece: the piece moved by
+`(2/3) (a T1 + b T2 + c T3)`, `a + b + c = n` (`shellNodes`). -/
+def outwardMoves (n : ℕ) : Set (ℕ × ℕ × ℕ) := {k | k.1 + k.2.1 + k.2.2 = n}
+/-- The moves of the inward pieces of whole shell `n` that come from one body piece: the turned window piece moved by
+`(2/3) (a T1 + b T2 + c T3)`, `a + b + c = n - 1` (`windowNodes`); none for `n = 0`. -/
+def inwardMoves (n : ℕ) : Set (ℕ × ℕ × ℕ) := {k | k.1 + k.2.1 + k.2.2 + 1 = n}
+/-- The body pieces of a solid, one for each body tetrahedron, named by its corners `T1, T2, T3` in any order. -/
+def bodyPieces (s : Solid) : Set (Set P3) := {F | ∃ T ∈ s.body, F = {T.1, T.2.1, T.2.2}}
+/-- `x.1 + x.2 φ`. -/
+noncomputable def zφ (x : ℤ × ℤ) : ℝ := x.1 + x.2 * φ
+/-- The 60 body tetrahedra `(T1, T2, T3)` of the dodecahedron (`T1` the centre of a face, `T2 T3` an edge of that face):
+a row lists 5 times the coordinates of `T1`, `T2`, `T3`, each coordinate `a + b φ` as `a + 8, b + 8`. -/
+def dodTable : List (List ℕ) := [
+  [10, 9, 8, 8, 9, 11, 13, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
+  [10, 9, 8, 8, 9, 11, 13, 8, 13, 8, 13, 8, 8, 13, 8, 8, 3, 13],
+  [10, 9, 8, 8, 9, 11, 13, 8, 3, 8, 13, 8, 8, 13, 8, 8, 3, 13],
+  [10, 9, 8, 8, 9, 11, 13, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
+  [10, 9, 8, 8, 9, 11, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13],
+  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 13, 8, 3, 13, 8, 13, 8, 8],
+  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 13, 8, 8, 13, 8, 8, 3, 13],
+  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 3, 8, 3, 13, 8, 13, 8, 8],
+  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 3, 8, 8, 13, 8, 8, 13, 3],
+  [9, 11, 10, 9, 8, 8, 8, 13, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3],
+  [8, 8, 9, 11, 10, 9, 13, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
+  [8, 8, 9, 11, 10, 9, 13, 8, 13, 8, 13, 8, 3, 13, 8, 13, 8, 8],
+  [8, 8, 9, 11, 10, 9, 3, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
+  [8, 8, 9, 11, 10, 9, 3, 8, 13, 8, 13, 8, 13, 3, 8, 13, 8, 8],
+  [8, 8, 9, 11, 10, 9, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13, 8, 8],
+  [10, 9, 8, 8, 7, 5, 13, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
+  [10, 9, 8, 8, 7, 5, 13, 8, 13, 8, 3, 8, 8, 13, 8, 8, 13, 3],
+  [10, 9, 8, 8, 7, 5, 13, 8, 3, 8, 3, 8, 8, 13, 8, 8, 13, 3],
+  [10, 9, 8, 8, 7, 5, 13, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
+  [10, 9, 8, 8, 7, 5, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3],
+  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 13, 8, 8, 3, 8, 8, 3, 13],
+  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 13, 8, 13, 3, 8, 13, 8, 8],
+  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 3, 8, 13, 3, 8, 13, 8, 8],
+  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 3, 8, 8, 3, 8, 8, 13, 3],
+  [7, 5, 10, 9, 8, 8, 8, 3, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3],
+  [8, 8, 7, 5, 10, 9, 13, 8, 3, 8, 13, 8, 3, 13, 8, 3, 8, 8],
+  [8, 8, 7, 5, 10, 9, 13, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
+  [8, 8, 7, 5, 10, 9, 3, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
+  [8, 8, 7, 5, 10, 9, 3, 8, 3, 8, 13, 8, 13, 3, 8, 3, 8, 8],
+  [8, 8, 7, 5, 10, 9, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3, 8, 8],
+  [6, 7, 8, 8, 9, 11, 3, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
+  [6, 7, 8, 8, 9, 11, 3, 8, 13, 8, 13, 8, 8, 3, 8, 8, 3, 13],
+  [6, 7, 8, 8, 9, 11, 3, 8, 3, 8, 13, 8, 8, 3, 8, 8, 3, 13],
+  [6, 7, 8, 8, 9, 11, 3, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
+  [6, 7, 8, 8, 9, 11, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13],
+  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 13, 8, 8, 13, 8, 8, 3, 13],
+  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 13, 8, 3, 13, 8, 3, 8, 8],
+  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 3, 8, 3, 13, 8, 3, 8, 8],
+  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 3, 8, 8, 13, 8, 8, 13, 3],
+  [9, 11, 6, 7, 8, 8, 8, 13, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3],
+  [8, 8, 9, 11, 6, 7, 13, 8, 13, 8, 3, 8, 3, 13, 8, 13, 8, 8],
+  [8, 8, 9, 11, 6, 7, 13, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
+  [8, 8, 9, 11, 6, 7, 3, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
+  [8, 8, 9, 11, 6, 7, 3, 8, 13, 8, 3, 8, 13, 3, 8, 13, 8, 8],
+  [8, 8, 9, 11, 6, 7, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13, 8, 8],
+  [6, 7, 8, 8, 7, 5, 3, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
+  [6, 7, 8, 8, 7, 5, 3, 8, 13, 8, 3, 8, 8, 3, 8, 8, 13, 3],
+  [6, 7, 8, 8, 7, 5, 3, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
+  [6, 7, 8, 8, 7, 5, 3, 8, 3, 8, 3, 8, 8, 3, 8, 8, 13, 3],
+  [6, 7, 8, 8, 7, 5, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3],
+  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 13, 8, 8, 3, 8, 8, 3, 13],
+  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 13, 8, 13, 3, 8, 3, 8, 8],
+  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 3, 8, 13, 3, 8, 3, 8, 8],
+  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 3, 8, 8, 3, 8, 8, 13, 3],
+  [7, 5, 6, 7, 8, 8, 8, 3, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3],
+  [8, 8, 7, 5, 6, 7, 13, 8, 3, 8, 3, 8, 3, 13, 8, 3, 8, 8],
+  [8, 8, 7, 5, 6, 7, 13, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
+  [8, 8, 7, 5, 6, 7, 3, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
+  [8, 8, 7, 5, 6, 7, 3, 8, 3, 8, 3, 8, 13, 3, 8, 3, 8, 8],
+  [8, 8, 7, 5, 6, 7, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3, 8, 8]]
+/-- Corner `k` (0, 1, 2) of a row of `dodTable`. -/
+noncomputable def ptRow (r : List ℕ) (k : ℕ) : P3 :=
+  (1 / 5 : ℝ) • ![zφ ((r.getD (6 * k) 0 : ℤ) - 8, (r.getD (6 * k + 1) 0 : ℤ) - 8),
+    zφ ((r.getD (6 * k + 2) 0 : ℤ) - 8, (r.getD (6 * k + 3) 0 : ℤ) - 8),
+    zφ ((r.getD (6 * k + 4) 0 : ℤ) - 8, (r.getD (6 * k + 5) 0 : ℤ) - 8)]
+/-- The cone of body tetrahedron `i` of the dodecahedron: its corners `T1, T2, T3`. -/
+noncomputable def dodCone (i : Fin 60) : Fin 3 → P3 :=
+  ![ptRow (dodTable.getD i []) 0, ptRow (dodTable.getD i []) 1, ptRow (dodTable.getD i []) 2]
+/-- `φ ·` (cone `j`) lies in the rational span of cone `i` and the line `ℚ(φ) A` of the axis: for every corner `G` of
+cone `j`, a nonzero whole multiple of `φ G` is a whole combination of the corners of cone `i`, `A` and `φ A`. -/
+def GoldenIncl (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
+  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
+    (m : ℝ) • (φ • Gj k) = ∑ l, (c l : ℝ) • Gi l + (a : ℝ) • A + (b : ℝ) • (φ • A)
+/-- Cone `i` lies in the rational span of `φ ·` (cone `j`) and the line of the axis. -/
+def GoldenInclRev (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
+  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
+    (m : ℝ) • Gi k = ∑ l, (c l : ℝ) • (φ • Gj l) + (a : ℝ) • A + (b : ℝ) • (φ • A)
+/-- Cone `j` lies in the rational span of cone `i` and the line of the axis. -/
+def RationalIncl (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
+  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
+    (m : ℝ) • Gj k = ∑ l, (c l : ℝ) • Gi l + (a : ℝ) • A + (b : ℝ) • (φ • A)
+/-- 48 ordered pairs `(i, j)` of cones of the dodecahedron, neither holding the axis corner, with `V_i = φ V_j` (`V` the
+rational span of a cone modulo the axis line: the lattice of its projection along the axis). -/
+def goldenPairs : List (Fin 60 × Fin 60) := [
+  (16, 4), (17, 4), (31, 4), (32, 4), (25, 7), (26, 7), (42, 7), (43, 7), (10, 13), (10, 21), (10, 37), (10, 55),
+  (11, 13), (11, 21), (11, 37), (11, 55), (57, 13), (58, 13), (16, 19), (16, 34), (16, 49), (17, 19), (17, 34), (17, 49),
+  (31, 19), (32, 19), (57, 21), (58, 21), (25, 28), (25, 40), (25, 51), (26, 28), (26, 40), (26, 51), (42, 28), (43, 28),
+  (31, 34), (31, 49), (32, 34), (32, 49), (57, 37), (58, 37), (42, 40), (43, 40), (42, 51), (43, 51), (57, 55), (58, 55)]
+/-- 48 pairs `(i, j)` of such cones with `V_i = V_j`. -/
+def rationalPairs : List (Fin 60 × Fin 60) := [
+  (0, 47), (3, 45), (4, 19), (4, 34), (4, 49), (5, 52), (7, 28), (7, 40), (7, 51), (8, 50), (10, 11), (10, 57),
+  (10, 58), (11, 57), (11, 58), (12, 56), (13, 21), (13, 37), (13, 55), (14, 59), (15, 33), (16, 17), (16, 31), (16, 32),
+  (17, 31), (17, 32), (18, 30), (19, 34), (19, 49), (20, 38), (21, 37), (21, 55), (22, 36), (25, 26), (25, 42), (25, 43),
+  (26, 42), (26, 43), (27, 41), (28, 40), (28, 51), (29, 44), (31, 32), (34, 49), (37, 55), (40, 51), (42, 43), (57, 58)]
 -- END DEFINITIONS
 theorem dodecahedron_terms : (List.range 14).map (angleCount dodecahedron) =
     [162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892] := by
@@ -175,4 +294,36 @@ theorem icosahedron_opening (k : Fin 5) :
     (k = 1 ∨ k = 2 → 0 < (icoP 0 ⨯₃ icoP k) ⬝ᵥ icosahedron.axis) ∧
     (k = 3 ∨ k = 4 → (icoP 0 ⨯₃ icoP k) ⬝ᵥ icosahedron.axis < 0) := by
   sorry
+/-- DICTO's half-shell law: per body piece, whole shell `n` has `(n + 1)(n + 2)/2` outward pieces and `n(n + 1)/2`
+inward pieces; the inward pieces of whole shell `n + 1` are counted as the outward pieces of whole shell `n`; outward to
+inward is `(n + 2) : n`; together `(n + 1)²`. -/
+theorem half_shell_law (n : ℕ) :
+    (outwardMoves n).ncard = (n + 1) * (n + 2) / 2 ∧ (inwardMoves n).ncard = n * (n + 1) / 2 ∧
+    inwardMoves (n + 1) = outwardMoves n ∧ n * (outwardMoves n).ncard = (n + 2) * (inwardMoves n).ncard ∧
+    (outwardMoves n).ncard + (inwardMoves n).ncard = (n + 1) ^ 2 := by
+  sorry
+/-- The body pieces: 60 for the dodecahedron, 20 for the icosahedron, 24 for the cube, 4 for the tetrahedron, 8 for the
+octahedron. With `half_shell_law`, whole shell `n` of a solid with `P` body pieces has `P (n + 1)(n + 2)/2` outward and
+`P n(n + 1)/2` inward pieces. -/
+theorem body_pieces : (bodyPieces dodecahedron).ncard = 60 ∧ (bodyPieces icosahedron).ncard = 20 ∧
+    (bodyPieces cube).ncard = 24 ∧ (bodyPieces tetrahedron).ncard = 4 ∧ (bodyPieces octahedron).ncard = 8 := by
+  sorry
+/-- The golden cone pairs of the dodecahedron: the rows of `dodTable` are body tetrahedra; for the 48 pairs of
+`goldenPairs`, `V_i = φ V_j`; for the 48 pairs of `rationalPairs`, `V_i = V_j`; the 96 pairs are distinct. -/
+theorem dodecahedron_golden_pairs :
+    (∀ i : Fin 60, (dodCone i 0, dodCone i 1, dodCone i 2) ∈ dodecahedron.body) ∧
+    (∀ p ∈ goldenPairs, GoldenIncl dodecahedron.axis (dodCone p.1) (dodCone p.2) ∧
+      GoldenInclRev dodecahedron.axis (dodCone p.1) (dodCone p.2)) ∧
+    (∀ p ∈ rationalPairs, RationalIncl dodecahedron.axis (dodCone p.1) (dodCone p.2) ∧
+      RationalIncl dodecahedron.axis (dodCone p.2) (dodCone p.1)) ∧
+    goldenPairs.length = 48 ∧ rationalPairs.length = 48 ∧ (goldenPairs ++ rationalPairs).Nodup := by
+  sorry
+/-- The icosahedron formula holds for every whole shell. -/
+theorem icosahedron_formula (n : ℕ) : angleCount icosahedron n = icosahedronFormula n := by
+  sorry
+
+/-- The dodecahedron bound holds for every whole shell. -/
+theorem dodecahedron_bound (n : ℕ) : (angleCount dodecahedron n : ℤ) ≤ dodecahedronBound n := by
+  sorry
+
 end HeptaShells

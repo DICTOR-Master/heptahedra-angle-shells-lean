@@ -10,7 +10,12 @@
     "HeptaShells.face_planes",
     "HeptaShells.icosahedron_nearest_corners",
     "HeptaShells.icosahedron_reference",
-    "HeptaShells.icosahedron_opening"
+    "HeptaShells.icosahedron_opening",
+    "HeptaShells.half_shell_law",
+    "HeptaShells.body_pieces",
+    "HeptaShells.dodecahedron_golden_pairs",
+    "HeptaShells.icosahedron_formula",
+    "HeptaShells.dodecahedron_bound"
   ],
   "definition_names": [],
   "permitted_axioms": [

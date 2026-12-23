@@ -15,10 +15,14 @@ Geom. Dedicata 7 (1978) 175–184); for the regular tetrahedron the piece and it
 from such pieces round its centre and continues the build outwards in shells whose windows the same pieces, turned,
 fill exactly (its Theorems 7–8: the whole shells). New: looking along an axis through a corner of the solid, the number
 of distinct angles round the axis at which the corners of the pieces of whole shell `n` lie, proved exactly: the terms
-for the dodecahedron (whole shells 0 to 13) and the icosahedron (whole shells 0 to 12), and for the octahedron, the
-tetrahedron and the cube a formula for every whole shell as a sum of Euler's totient (the cube formula also counts the `r ≤ m/4` prime to `m`). Question answered: how many
-distinct angles round the axis does whole shell `n` show? For the three solids with rational coordinates, a totient
-formula for every `n`; for the two with the golden ratio, the first terms.
+for the dodecahedron (whole shells 0 to 13) and the icosahedron (whole shells 0 to 12); for the octahedron, the
+tetrahedron and the cube a formula for every whole shell as a sum of Euler's totient (the cube formula also counts the
+`r ≤ m/4` prime to `m`); for the icosahedron a formula for every whole shell; for the dodecahedron an upper bound for
+every whole shell. Also: DICTO's half-shell law (per body piece, whole shell `n` has `(n + 1)(n + 2)/2` outward and
+`n(n + 1)/2` inward pieces), the numbers of body pieces of the five solids, and 96 finite facts on the cones of the
+dodecahedron (48 pairs of cones whose lattices along the axis differ by the factor `φ`, 48 with equal lattices).
+Question answered: how many distinct angles round the axis does whole shell `n` show? For the octahedron, tetrahedron,
+cube and icosahedron, a totient formula for every `n`; for the dodecahedron, the first terms and a bound.
 
 Author and maintainer: DICTO. The Lean code was written with an AI agent (Claude Code); see `formalization.yaml`,
 section `automation`.
@@ -52,7 +56,7 @@ All in `Challenge.lean`, in real 3-space with the centre `O` at the origin (`φ`
 
 ## The result
 
-`Challenge.lean` states 9 theorems in the namespace `HeptaShells`; `Solution.lean` proves them.
+`Challenge.lean` states 14 theorems in the namespace `HeptaShells`; `Solution.lean` proves them.
 
 | Lean theorem (`HeptaShells.`) | Statement |
 |---|---|
@@ -65,6 +69,11 @@ All in `Challenge.lean`, in real 3-space with the centre `O` at the origin (`φ`
 | `icosahedron_reference` | the node `(2/3) A + (1/3)(0, 1, φ)` is a node of shell 0 (the body) off the axis; among the nodes of shell 0 off the axis its projection is shortest, and among those of equal length it has the largest product with `A`; its projection spans the same ray as that of `(0, 1, φ)`. Not stated: that it is the only such node |
 | `icosahedron_opening` | the projections of the five corners have equal nonzero length; the `k`-th makes with the first the angle of cosine `cos(2πk/5)`, turning counter-clockwise seen from `A` (triple product with `A` positive for `k = 1, 2`, negative for `k = 3, 4`): they lie at 0°, 72°, 144°, 216°, 288° |
 | `face_planes` | each stated face centre `c` of the dodecahedron and of the cube has `v · c ≤ c · c` for every corner `v` |
+| `icosahedron_formula` | every `n`: `a(0) = 50`; for `n ≥ 1`, `10 (⌊9n²/2⌋ + 2n + 4 − 2[3 ∣ n] + Σ φ(m) [3 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3])` |
+| `dodecahedron_bound` | every `n`: `a(n) ≤ F(n)`, `F(0) = 162`; for `n ≥ 1`, `F(n) = 12 Ψ(n) + 216n² + 258n + 129 + 3(−1)ⁿ − 120[3 ∣ n]`, `Ψ(n) = Σ φ(m) [2 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3]` |
+| `half_shell_law` | DICTO's half-shell law, per body piece, every `n`: `(n + 1)(n + 2)/2` outward moves (`a + b + c = n`), `n(n + 1)/2` inward moves (`a + b + c = n − 1`); the inward moves of whole shell `n + 1` are the outward moves of whole shell `n`; outward : inward = `(n + 2) : n`; together `(n + 1)²` |
+| `body_pieces` | the body pieces (body tetrahedra up to the order of `T1, T2, T3`): 60 (dodecahedron), 20 (icosahedron), 24 (cube), 4 (tetrahedron), 8 (octahedron); with `half_shell_law`, whole shell `n` of a solid has that many times the per-piece counts |
+| `dodecahedron_golden_pairs` | the 60 listed cones are body tetrahedra of the dodecahedron; for 48 listed ordered pairs `(i, j)`, `φ ·` cone `j` and cone `i` lie in each other's rational span together with the axis line `ℚ(φ) A`; for 48 listed pairs, cones `i` and `j` do; the 96 pairs are distinct |
 
 In the table `φ(m)` is Euler's totient (`Nat.totient`).
 
@@ -85,6 +94,19 @@ The library proves the counts in an exact model with coordinates in `ℤ[φ]` (p
   (they satisfy the same lattice conditions as the shell pieces), so the formulas are unchanged. For the tetrahedron, the
   triples of sum `2n + 1` in the piece opposite the axis corner, with the odd entry at that corner, give the new class
   `p + q` even, `p + q ≤ 2n`, `p + q ≡ 2n + 4 (mod 6)` of reduced pairs.
+- `HeptaFormula.NodeCond`: the coefficient triples of whole shell `n` by a parity condition (`wcoef_iff`); the reduced
+  pairs on a wall present for `n ≥ 1` exactly when `p + q` divides `n`, `n + 1`, `2n + 1` or `2n + 3`, `6n + 1 − 2[3 ∣ n]`
+  of them; the triples with all entries positive, `(9n² − 3n + 2)/2`, and those with equal first and last entries,
+  `⌊(5n − 1)/2⌋`.
+- `HeptaFormula.IcoPlane`, `IcoCones`, `IcoCount`: the icosahedron in plane coordinates `(X · w1, X · w2)` over `ℤ[φ]`,
+  where the rotation of order 10 about the axis acts by `(x, y) ↦ (φx + y, −x)`; the 20 body cones project to 20 plane
+  cones permuted by it, so the count is 10 times the number of slopes in one sector. Four cones reach that sector; their
+  slopes fall into six disjoint families (0, the wall pairs, two families of reduced pairs with `presO`, and the positive
+  triples less the mirror ones), each counted exactly.
+- `HeptaFormula.DodBound`: every node of a whole shell of the dodecahedron points the same way round the axis as one of
+  an explicit set of vectors (reduced pairs of the 12 axis cones, the 6 mirror directions, corner rays, wall pairs and
+  positive triples of the other 48 cones, less those in the mirror planes); the finite facts on the 60 projected cones are
+  checked by the kernel, and counting the set gives the bound.
 - `HeptaGnomon`: the circle of directions is cut into regions given by signs of coordinates `p · m`, and each region is
   counted by the kernel tetrahedron by tetrahedron (`HeptaGnomon.Blocks`): a tetrahedron whose three corners lie on the
   wrong side of a condition has no node in the region and is left out. `HeptaGnomon.Whole`: a region splits into its
@@ -106,15 +128,14 @@ agree.
 ## Scope
 
 Not formalised: counts on the shells without the turned window fillers; the second reading of the
-count (only the corners that are no corner of an earlier whole shell); the icosahedron formula for every whole shell (a
-conjecture, fitted on 101 computed terms: `a(0) = 50`, and for `n ≥ 1`
-`a(n) = 10 (⌊9n²/2⌋ + 2n + 4 − 2[3 | n] + Σ φ(m) [3 ≤ m ≤ n + 1] + Σ φ(m) [m odd, n + 2 ≤ m ≤ 2n + 3])`); the
-dodecahedron beyond whole shell 13 and any formula for the dodecahedron; other axes, and the independence of the counts
+count (only the corners that are no corner of an earlier whole shell); the dodecahedron count beyond whole shell 13
+other than the upper bound, and an exact formula for it (the bound exceeds the count by the merges `X(n)`, 36 at
+`n = 1`); other axes, and the independence of the counts
 from the corner chosen for the axis and from the size and position of the solid; that the ten listed corners are the
 corners of the cut piece as a solid, and that the stated face centres are the centroids of the faces (`face_planes`
 proves only that each is the foot of a plane bounding the solid); that the whole shells fill the solid scaled by
-`2(n + 1)/3` without overlap (#126 Theorem 7(c)); the numbers of body pieces; the rotation by 72° that turns the five
-corners of the icosahedron into one another. `Set.ncard` is 0 for an infinite set; every stated value is positive.
+`2(n + 1)/3` without overlap (#126 Theorem 7(c)); the rotation by 72° that turns the five corners of the icosahedron
+into one another (the plane rotation of order 10 used in the proof acts on the plane coordinates only). `Set.ncard` is 0 for an infinite set; every stated value is positive.
 
 DICTO's entry for the same paper, heptahedra-carbon-cages-lean (registered on Palomar as PALOMAR-2026-12-04-000069),
 formalises the cut piece as a solid, its tiling and the shells; no definition or library module of it is used here.
