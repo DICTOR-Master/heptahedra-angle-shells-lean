@@ -2,7 +2,6 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "HeptaShells.dodecahedron_terms",
     "HeptaShells.icosahedron_terms",
     "HeptaShells.octahedron_formula",
     "HeptaShells.tetrahedron_formula",
@@ -13,9 +12,7 @@
     "HeptaShells.icosahedron_opening",
     "HeptaShells.half_shell_law",
     "HeptaShells.body_pieces",
-    "HeptaShells.dodecahedron_golden_pairs",
-    "HeptaShells.icosahedron_formula",
-    "HeptaShells.dodecahedron_bound"
+    "HeptaShells.icosahedron_formula"
   ],
   "definition_names": [],
   "permitted_axioms": [

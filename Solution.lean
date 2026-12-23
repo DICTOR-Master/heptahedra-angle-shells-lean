@@ -6,7 +6,6 @@ public import HeptaAngles.Checks
 public import HeptaFormula.Whole
 public import HeptaFormula.NodeCond
 public import HeptaFormula.IcoCount
-public import HeptaFormula.DodBound
 public import HeptaGnomon.WTerms.I0
 public import HeptaGnomon.WTerms.I1
 public import HeptaGnomon.WTerms.I2
@@ -20,25 +19,11 @@ public import HeptaGnomon.WTerms.I9
 public import HeptaGnomon.WTerms.I10
 public import HeptaGnomon.WTerms.I11
 public import HeptaGnomon.WTerms.I12
-public import HeptaGnomon.WTerms.D0
-public import HeptaGnomon.WTerms.D1
-public import HeptaGnomon.WTerms.D2
-public import HeptaGnomon.WTerms.D3
-public import HeptaGnomon.WTerms.D4
-public import HeptaGnomon.WTerms.D5
-public import HeptaGnomon.WTerms.D6
-public import HeptaGnomon.WTerms.D7
-public import HeptaGnomon.WTerms.D8
-public import HeptaGnomon.WTerms.D9
-public import HeptaGnomon.WTerms.D10
-public import HeptaGnomon.WTerms.D11
-public import HeptaGnomon.WTerms.D12
-public import HeptaGnomon.WTerms.D13
 
 @[expose] public section
 
 /-!
-# Angles round the axis, shell by shell: the heptahedra builds of the five Platonic solids (proofs)
+# Angles round the axis, shell by shell: the heptahedra builds of the tetrahedron, cube, octahedron and icosahedron (proofs)
 
 The definitions and statements of `Challenge.lean`, word for word, with proofs. Source: DICTO, *The DICTO Heptahedra:
 Every Tetrahedron Cut at Three Corners by a Third Fills Space*, paper #126, Version 4 (DICTO DOI: 10.5281/zenodo.24830778; all
@@ -47,7 +32,7 @@ counts are new in this entry.
 
 The library (`HeptaAngles`, `HeptaFormula`, `HeptaGnomon`) proves the counts for an exact model with coordinates in
 `ℤ[φ]`. The section `Bridge` below shows that the real definitions of this file are that model: the real corner sets
-are the images of the exact lists (`mem_ico`, `mem_dod`, ...; the map `ℤ[φ] → ℝ` is injective), the real bodies are the
+are the images of the exact lists (`mem_ico`, `mem_cube`, ...; the map `ℤ[φ] → ℝ` is injective), the real bodies are the
 exact bodies up to the order of `T1, T2, T3` and a common scale (`tri_rel`, `poly_rel`), the real nodes of shell `n` are
 the exact nodes divided by a positive number (`nodes_bridge`; for whole shells, with the turned window pieces,
 `wnodes_bridge`), and two projections span the same ray exactly when the
@@ -72,14 +57,8 @@ def cubeCorners : Set P3 := {v | ∃ a b c : ℝ, pm a ∧ pm b ∧ pm c ∧ v =
 /-- The corners of the icosahedron: `(0, ±1, ±φ)` and its cyclic shifts. -/
 def icoCorners : Set P3 :=
   {v | ∃ s t : ℝ, pm s ∧ pm t ∧ (v = ![0, s, t * φ] ∨ v = ![s, t * φ, 0] ∨ v = ![t * φ, 0, s])}
-/-- The corners of the dodecahedron: `(±1, ±1, ±1)`, and `(0, ±1/φ, ±φ)` and its cyclic shifts. -/
-def dodCorners : Set P3 :=
-  cubeCorners ∪ {v | ∃ s t : ℝ, pm s ∧ pm t ∧ (v = ![0, s / φ, t * φ] ∨ v = ![s / φ, t * φ, 0] ∨ v = ![t * φ, 0, s / φ])}
 /-- The face centres of the cube. -/
 def cubeCentres : Set P3 := octCorners
-/-- The face centres of the dodecahedron: `(φ/√5) (±1, 0, ±φ)` and its cyclic shifts. -/
-def dodCentres : Set P3 :=
-  {v | ∃ s t : ℝ, pm s ∧ pm t ∧ (v = (φ / √5) • ![s, 0, t * φ] ∨ v = (φ / √5) • ![t * φ, s, 0] ∨ v = (φ / √5) • ![0, t * φ, s])}
 /-- A tetrahedron `O, T1, T2, T3` with its corner `O` at the centre: the triple `(T1, T2, T3)`. -/
 abbrev Tet := P3 × P3 × P3
 /-- The squared distance. -/
@@ -88,7 +67,7 @@ def dist2 (u v : P3) : ℝ := (u - v) ⬝ᵥ (u - v)
 (squared edge length `e2`), the corners of a face. -/
 def triBody (V : Set P3) (e2 : ℝ) : Set Tet :=
   {T | T.1 ∈ V ∧ T.2.1 ∈ V ∧ T.2.2 ∈ V ∧ dist2 T.1 T.2.1 = e2 ∧ dist2 T.1 T.2.2 = e2 ∧ dist2 T.2.1 T.2.2 = e2}
-/-- The body tetrahedra of a solid with square or pentagon faces: `T1` is a face centre (`C`), and `T2, T3` are two
+/-- The body tetrahedra of a solid with square faces: `T1` is a face centre (`C`), and `T2, T3` are two
 corners on that face (a corner `v` lies on the face of centre `c` when `v · c = c · c`) at edge length. -/
 def polyBody (V C : Set P3) (e2 : ℝ) : Set Tet :=
   {T | T.1 ∈ C ∧ T.2.1 ∈ V ∧ T.2.2 ∈ V ∧ T.2.1 ⬝ᵥ T.1 = T.1 ⬝ᵥ T.1 ∧ T.2.2 ⬝ᵥ T.1 = T.1 ⬝ᵥ T.1 ∧ dist2 T.2.1 T.2.2 = e2}
@@ -123,8 +102,6 @@ noncomputable def rayCount (A : P3) (S : Set P3) : ℕ := Set.ncard {r : Set P3 
 structure Solid where
   body : Set Tet
   axis : P3
-/-- The dodecahedron (edge `2/φ`); axis through the corner `(φ, 0, 1/φ)`. -/
-noncomputable def dodecahedron : Solid := ⟨polyBody dodCorners dodCentres ((2 / φ) ^ 2), ![φ, 0, 1 / φ]⟩
 /-- The icosahedron (edge 2); axis through the corner `(φ, 0, 1)`. -/
 noncomputable def icosahedron : Solid := ⟨triBody icoCorners 4, ![φ, 0, 1]⟩
 /-- The cube (edge 2); axis through the corner `(1, 1, 1)`. -/
@@ -150,12 +127,6 @@ def icosahedronFormula (n : ℕ) : ℕ :=
   if n = 0 then 50 else
     10 * (9 * n ^ 2 / 2 + 2 * n + 4 - (if 3 ∣ n then 2 else 0) + (∑ m ∈ Finset.Icc 3 (n + 1), m.totient)
       + ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient)
-/-- The dodecahedron bound: 162 for whole shell 0; for `n ≥ 1`,
-`12 Ψ(n) + 216 n² + 258 n + 129 + 3 (-1)ⁿ - 120 [3 ∣ n]`, `Ψ(n) = Σ_{m=2}^{n+1} φ(m) + Σ_{odd m ∈ [n+2, 2n+3]} φ(m)`. -/
-def dodecahedronBound (n : ℕ) : ℤ :=
-  if n = 0 then 162 else
-    12 * (((∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient : ℕ) : ℤ)
-      + 216 * n ^ 2 + 258 * n + 129 + 3 * (-1) ^ n - 120 * (if 3 ∣ n then 1 else 0)
 /-- The number of `1 ≤ r ≤ m / 4` prime to `m`. -/
 def quarter (m : ℕ) : ℕ := ((Finset.Icc 1 (m / 4)).filter (fun r => Nat.Coprime r m)).card
 /-- The cube formula. -/
@@ -175,105 +146,6 @@ def outwardMoves (n : ℕ) : Set (ℕ × ℕ × ℕ) := {k | k.1 + k.2.1 + k.2.2
 def inwardMoves (n : ℕ) : Set (ℕ × ℕ × ℕ) := {k | k.1 + k.2.1 + k.2.2 + 1 = n}
 /-- The body pieces of a solid, one for each body tetrahedron, named by its corners `T1, T2, T3` in any order. -/
 def bodyPieces (s : Solid) : Set (Set P3) := {F | ∃ T ∈ s.body, F = {T.1, T.2.1, T.2.2}}
-/-- `x.1 + x.2 φ`. -/
-noncomputable def zφ (x : ℤ × ℤ) : ℝ := x.1 + x.2 * φ
-/-- The 60 body tetrahedra `(T1, T2, T3)` of the dodecahedron (`T1` the centre of a face, `T2 T3` an edge of that face):
-a row lists 5 times the coordinates of `T1`, `T2`, `T3`, each coordinate `a + b φ` as `a + 8, b + 8`. -/
-def dodTable : List (List ℕ) := [
-  [10, 9, 8, 8, 9, 11, 13, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
-  [10, 9, 8, 8, 9, 11, 13, 8, 13, 8, 13, 8, 8, 13, 8, 8, 3, 13],
-  [10, 9, 8, 8, 9, 11, 13, 8, 3, 8, 13, 8, 8, 13, 8, 8, 3, 13],
-  [10, 9, 8, 8, 9, 11, 13, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
-  [10, 9, 8, 8, 9, 11, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13],
-  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 13, 8, 3, 13, 8, 13, 8, 8],
-  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 13, 8, 8, 13, 8, 8, 3, 13],
-  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 3, 8, 3, 13, 8, 13, 8, 8],
-  [9, 11, 10, 9, 8, 8, 13, 8, 13, 8, 3, 8, 8, 13, 8, 8, 13, 3],
-  [9, 11, 10, 9, 8, 8, 8, 13, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3],
-  [8, 8, 9, 11, 10, 9, 13, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
-  [8, 8, 9, 11, 10, 9, 13, 8, 13, 8, 13, 8, 3, 13, 8, 13, 8, 8],
-  [8, 8, 9, 11, 10, 9, 3, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
-  [8, 8, 9, 11, 10, 9, 3, 8, 13, 8, 13, 8, 13, 3, 8, 13, 8, 8],
-  [8, 8, 9, 11, 10, 9, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13, 8, 8],
-  [10, 9, 8, 8, 7, 5, 13, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
-  [10, 9, 8, 8, 7, 5, 13, 8, 13, 8, 3, 8, 8, 13, 8, 8, 13, 3],
-  [10, 9, 8, 8, 7, 5, 13, 8, 3, 8, 3, 8, 8, 13, 8, 8, 13, 3],
-  [10, 9, 8, 8, 7, 5, 13, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
-  [10, 9, 8, 8, 7, 5, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3],
-  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 13, 8, 8, 3, 8, 8, 3, 13],
-  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 13, 8, 13, 3, 8, 13, 8, 8],
-  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 3, 8, 13, 3, 8, 13, 8, 8],
-  [7, 5, 10, 9, 8, 8, 3, 8, 13, 8, 3, 8, 8, 3, 8, 8, 13, 3],
-  [7, 5, 10, 9, 8, 8, 8, 3, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3],
-  [8, 8, 7, 5, 10, 9, 13, 8, 3, 8, 13, 8, 3, 13, 8, 3, 8, 8],
-  [8, 8, 7, 5, 10, 9, 13, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
-  [8, 8, 7, 5, 10, 9, 3, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
-  [8, 8, 7, 5, 10, 9, 3, 8, 3, 8, 13, 8, 13, 3, 8, 3, 8, 8],
-  [8, 8, 7, 5, 10, 9, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3, 8, 8],
-  [6, 7, 8, 8, 9, 11, 3, 8, 13, 8, 13, 8, 8, 8, 3, 13, 8, 13],
-  [6, 7, 8, 8, 9, 11, 3, 8, 13, 8, 13, 8, 8, 3, 8, 8, 3, 13],
-  [6, 7, 8, 8, 9, 11, 3, 8, 3, 8, 13, 8, 8, 3, 8, 8, 3, 13],
-  [6, 7, 8, 8, 9, 11, 3, 8, 3, 8, 13, 8, 8, 8, 13, 3, 8, 13],
-  [6, 7, 8, 8, 9, 11, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13],
-  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 13, 8, 8, 13, 8, 8, 3, 13],
-  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 13, 8, 3, 13, 8, 3, 8, 8],
-  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 3, 8, 3, 13, 8, 3, 8, 8],
-  [9, 11, 6, 7, 8, 8, 13, 8, 3, 8, 3, 8, 8, 13, 8, 8, 13, 3],
-  [9, 11, 6, 7, 8, 8, 8, 13, 8, 8, 3, 13, 8, 13, 8, 8, 13, 3],
-  [8, 8, 9, 11, 6, 7, 13, 8, 13, 8, 3, 8, 3, 13, 8, 13, 8, 8],
-  [8, 8, 9, 11, 6, 7, 13, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
-  [8, 8, 9, 11, 6, 7, 3, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
-  [8, 8, 9, 11, 6, 7, 3, 8, 13, 8, 3, 8, 13, 3, 8, 13, 8, 8],
-  [8, 8, 9, 11, 6, 7, 3, 13, 8, 13, 8, 8, 13, 3, 8, 13, 8, 8],
-  [6, 7, 8, 8, 7, 5, 3, 8, 13, 8, 3, 8, 8, 8, 3, 13, 8, 3],
-  [6, 7, 8, 8, 7, 5, 3, 8, 13, 8, 3, 8, 8, 3, 8, 8, 13, 3],
-  [6, 7, 8, 8, 7, 5, 3, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
-  [6, 7, 8, 8, 7, 5, 3, 8, 3, 8, 3, 8, 8, 3, 8, 8, 13, 3],
-  [6, 7, 8, 8, 7, 5, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3],
-  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 13, 8, 8, 3, 8, 8, 3, 13],
-  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 13, 8, 13, 3, 8, 3, 8, 8],
-  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 3, 8, 13, 3, 8, 3, 8, 8],
-  [7, 5, 6, 7, 8, 8, 3, 8, 3, 8, 3, 8, 8, 3, 8, 8, 13, 3],
-  [7, 5, 6, 7, 8, 8, 8, 3, 8, 8, 3, 13, 8, 3, 8, 8, 13, 3],
-  [8, 8, 7, 5, 6, 7, 13, 8, 3, 8, 3, 8, 3, 13, 8, 3, 8, 8],
-  [8, 8, 7, 5, 6, 7, 13, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
-  [8, 8, 7, 5, 6, 7, 3, 8, 3, 8, 3, 8, 8, 8, 13, 3, 8, 3],
-  [8, 8, 7, 5, 6, 7, 3, 8, 3, 8, 3, 8, 13, 3, 8, 3, 8, 8],
-  [8, 8, 7, 5, 6, 7, 3, 13, 8, 3, 8, 8, 13, 3, 8, 3, 8, 8]]
-/-- Corner `k` (0, 1, 2) of a row of `dodTable`. -/
-noncomputable def ptRow (r : List ℕ) (k : ℕ) : P3 :=
-  (1 / 5 : ℝ) • ![zφ ((r.getD (6 * k) 0 : ℤ) - 8, (r.getD (6 * k + 1) 0 : ℤ) - 8),
-    zφ ((r.getD (6 * k + 2) 0 : ℤ) - 8, (r.getD (6 * k + 3) 0 : ℤ) - 8),
-    zφ ((r.getD (6 * k + 4) 0 : ℤ) - 8, (r.getD (6 * k + 5) 0 : ℤ) - 8)]
-/-- The cone of body tetrahedron `i` of the dodecahedron: its corners `T1, T2, T3`. -/
-noncomputable def dodCone (i : Fin 60) : Fin 3 → P3 :=
-  ![ptRow (dodTable.getD i []) 0, ptRow (dodTable.getD i []) 1, ptRow (dodTable.getD i []) 2]
-/-- `φ ·` (cone `j`) lies in the rational span of cone `i` and the line `ℚ(φ) A` of the axis: for every corner `G` of
-cone `j`, a nonzero whole multiple of `φ G` is a whole combination of the corners of cone `i`, `A` and `φ A`. -/
-def GoldenIncl (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
-  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
-    (m : ℝ) • (φ • Gj k) = ∑ l, (c l : ℝ) • Gi l + (a : ℝ) • A + (b : ℝ) • (φ • A)
-/-- Cone `i` lies in the rational span of `φ ·` (cone `j`) and the line of the axis. -/
-def GoldenInclRev (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
-  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
-    (m : ℝ) • Gi k = ∑ l, (c l : ℝ) • (φ • Gj l) + (a : ℝ) • A + (b : ℝ) • (φ • A)
-/-- Cone `j` lies in the rational span of cone `i` and the line of the axis. -/
-def RationalIncl (A : P3) (Gi Gj : Fin 3 → P3) : Prop :=
-  ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
-    (m : ℝ) • Gj k = ∑ l, (c l : ℝ) • Gi l + (a : ℝ) • A + (b : ℝ) • (φ • A)
-/-- 48 ordered pairs `(i, j)` of cones of the dodecahedron, neither holding the axis corner, with `V_i = φ V_j` (`V` the
-rational span of a cone modulo the axis line: the lattice of its projection along the axis). -/
-def goldenPairs : List (Fin 60 × Fin 60) := [
-  (16, 4), (17, 4), (31, 4), (32, 4), (25, 7), (26, 7), (42, 7), (43, 7), (10, 13), (10, 21), (10, 37), (10, 55),
-  (11, 13), (11, 21), (11, 37), (11, 55), (57, 13), (58, 13), (16, 19), (16, 34), (16, 49), (17, 19), (17, 34), (17, 49),
-  (31, 19), (32, 19), (57, 21), (58, 21), (25, 28), (25, 40), (25, 51), (26, 28), (26, 40), (26, 51), (42, 28), (43, 28),
-  (31, 34), (31, 49), (32, 34), (32, 49), (57, 37), (58, 37), (42, 40), (43, 40), (42, 51), (43, 51), (57, 55), (58, 55)]
-/-- 48 pairs `(i, j)` of such cones with `V_i = V_j`. -/
-def rationalPairs : List (Fin 60 × Fin 60) := [
-  (0, 47), (3, 45), (4, 19), (4, 34), (4, 49), (5, 52), (7, 28), (7, 40), (7, 51), (8, 50), (10, 11), (10, 57),
-  (10, 58), (11, 57), (11, 58), (12, 56), (13, 21), (13, 37), (13, 55), (14, 59), (15, 33), (16, 17), (16, 31), (16, 32),
-  (17, 31), (17, 32), (18, 30), (19, 34), (19, 49), (20, 38), (21, 37), (21, 55), (22, 36), (25, 26), (25, 42), (25, 43),
-  (26, 42), (26, 43), (27, 41), (28, 40), (28, 51), (29, 44), (31, 32), (34, 49), (37, 55), (40, 51), (42, 43), (57, 58)]
 -- END DEFINITIONS
 /-! ## The bridge: the definitions above are the real images of the exact `ℤ[φ]` model of the library `HeptaAngles` -/
 namespace Bridge
@@ -287,24 +159,6 @@ noncomputable def evV (u : ZV) : P3 := ![ev u.1, ev u.2.1, ev u.2.2]
 
 lemma div_phi (x : ℝ) : x / φ = x * (φ - 1) := by
   rw [div_eq_iff Real.goldenRatio_ne_zero]; linear_combination (-x) * Real.goldenRatio_sq
-
-lemma one_div_phi : 1 / φ = φ - 1 := by rw [div_phi, one_mul]
-
-lemma sqrt5_eq : √5 = 2 * φ - 1 := by
-  rw [show φ = (1 + √5) / 2 from rfl]; ring
-
-lemma two_phi_ne : 2 * φ - 1 ≠ 0 := by
-  have := Real.one_lt_goldenRatio; intro h; linarith
-
-lemma gam_pos : 0 < φ / √5 := div_pos Real.goldenRatio_pos (Real.sqrt_pos.mpr (by norm_num))
-
-lemma gam : φ / √5 * ev (2, 1) = ev (1, 1) := by
-  rw [sqrt5_eq]; simp only [ev]; push_cast
-  rw [div_mul_eq_mul_div, div_eq_iff two_phi_ne]; linear_combination (-1) * Real.goldenRatio_sq
-
-lemma five_gam : (5 : ℝ) * (φ / √5) = ev (2, 1) := by
-  rw [sqrt5_eq]; simp only [ev]; push_cast
-  rw [mul_div_assoc', div_eq_iff two_phi_ne]; linear_combination (-2) * Real.goldenRatio_sq
 
 lemma vec_eq {a b c : ℝ} {u : ZV} (h1 : a = ev u.1) (h2 : b = ev u.2.1) (h3 : c = ev u.2.2) : ![a, b, c] = evV u := by
   subst h1 h2 h3; rfl
@@ -721,57 +575,6 @@ lemma mem_ico (v : P3) : v ∈ icoCorners ↔ ∃ u ∈ icoVerts, v = evV u := b
     · exact Or.inr (Or.inl (vec_eq (by evs) (by evs) (by evs)).symm)
     · exact Or.inr (Or.inr (vec_eq (by evs) (by evs) (by evs)).symm)
 
-lemma dod_fact : ∀ s ∈ ([1, -1] : List ℤ), ∀ t ∈ ([1, -1] : List ℤ),
-    (((0, 0), sgnP s gInv, sgnP t gPhi) : ZV) ∈ dodVerts ∧ ((sgnP s gInv, sgnP t gPhi, (0, 0)) : ZV) ∈ dodVerts ∧
-    ((sgnP t gPhi, (0, 0), sgnP s gInv) : ZV) ∈ dodVerts := by decide
-
-lemma mem_dod (v : P3) : v ∈ dodCorners ↔ ∃ u ∈ dodVerts, v = evV u := by
-  constructor
-  · rintro (h | ⟨s, t, hs, ht, h⟩)
-    · obtain ⟨u, hu, rfl⟩ := (mem_cube v).mp h
-      exact ⟨u, List.mem_append_left _ hu, rfl⟩
-    · obtain ⟨si, hsi, rfl⟩ := pm_int hs
-      obtain ⟨ti, hti, rfl⟩ := pm_int ht
-      obtain ⟨m1, m2, m3⟩ := dod_fact si hsi ti hti
-      rcases h with rfl | rfl | rfl
-      · exact ⟨_, m1, vec_eq (by evs) (by evs) (by evs)⟩
-      · exact ⟨_, m2, vec_eq (by evs) (by evs) (by evs)⟩
-      · exact ⟨_, m3, vec_eq (by evs) (by evs) (by evs)⟩
-  · rintro ⟨u, hu, rfl⟩
-    simp only [dodVerts, List.mem_append, List.mem_flatMap] at hu
-    rcases hu with hu | ⟨s, hs, t, ht, hu⟩
-    · exact Or.inl ((mem_cube _).mpr ⟨u, hu, rfl⟩)
-    · refine Or.inr ⟨s, t, int_pm hs, int_pm ht, ?_⟩
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-      rcases hu with rfl | rfl | rfl
-      · exact Or.inl (vec_eq (by evs) (by evs) (by evs)).symm
-      · exact Or.inr (Or.inl (vec_eq (by evs) (by evs) (by evs)).symm)
-      · exact Or.inr (Or.inr (vec_eq (by evs) (by evs) (by evs)).symm)
-
-lemma nor_fact : ∀ s ∈ ([1, -1] : List ℤ), ∀ t ∈ ([1, -1] : List ℤ),
-    ((zI s, (0, 0), sgnP t gPhi) : ZV) ∈ dodNormals ∧ ((sgnP t gPhi, zI s, (0, 0)) : ZV) ∈ dodNormals ∧
-    (((0, 0), sgnP t gPhi, zI s) : ZV) ∈ dodNormals := by decide
-
-lemma mem_dodCentres (v : P3) : v ∈ dodCentres ↔ ∃ N ∈ dodNormals, v = (φ / √5) • evV N := by
-  constructor
-  · rintro ⟨s, t, hs, ht, h⟩
-    obtain ⟨si, hsi, rfl⟩ := pm_int hs
-    obtain ⟨ti, hti, rfl⟩ := pm_int ht
-    obtain ⟨m1, m2, m3⟩ := nor_fact si hsi ti hti
-    rcases h with rfl | rfl | rfl
-    · exact ⟨_, m1, congrArg _ (vec_eq (by evs) (by evs) (by evs))⟩
-    · exact ⟨_, m2, congrArg _ (vec_eq (by evs) (by evs) (by evs))⟩
-    · exact ⟨_, m3, congrArg _ (vec_eq (by evs) (by evs) (by evs))⟩
-  · rintro ⟨u, hu, rfl⟩
-    simp only [dodNormals, List.mem_flatMap] at hu
-    obtain ⟨s, hs, t, ht, hu⟩ := hu
-    refine ⟨s, t, int_pm hs, int_pm ht, ?_⟩
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
-    rcases hu with rfl | rfl | rfl
-    · exact Or.inl (congrArg _ (vec_eq (by evs) (by evs) (by evs)).symm)
-    · exact Or.inr (Or.inl (congrArg _ (vec_eq (by evs) (by evs) (by evs)).symm))
-    · exact Or.inr (Or.inr (congrArg _ (vec_eq (by evs) (by evs) (by evs)).symm))
-
 lemma mem_cubeCentres (v : P3) : v ∈ cubeCentres ↔ ∃ N ∈ octVerts, v = (1 : ℝ) • evV N := by
   simp only [one_smul]; exact mem_oct v
 
@@ -900,36 +703,6 @@ theorem cube_rel : BodyRel cube.body HeptaAngles.cube.body ((4 : ℕ) : ℝ) := 
     rw [cube_NN N hN]
     exact ⟨fun h => ev_injective h, fun h => by rw [h]⟩
 
-/-- `5 ×` the face centre of the dodecahedron with normal `N`. -/
-def dodCen (N : ZV) : ZV := zvSmul (2, 1) N
-
-lemma dod_NN : ∀ N ∈ dodNormals, zvDot N N = (2, 1) := by decide +kernel
-lemma dod_A : ∀ N ∈ dodNormals, ∀ p ∈ dodVerts, ∀ q ∈ dodVerts, zvDot p N = (1, 1) → zvDot q N = (1, 1) →
-    HeptaAngles.dist2 p q = (8, -4) →
-    (dodCen N, zvZsmul ((5 : ℕ) : ℤ) p, zvZsmul ((5 : ℕ) : ℤ) q) ∈ dodBody ∨
-    (dodCen N, zvZsmul ((5 : ℕ) : ℤ) q, zvZsmul ((5 : ℕ) : ℤ) p) ∈ dodBody := by
-  decide +kernel
-lemma dod_B : ∀ T' ∈ dodBody, ∃ N ∈ dodNormals, ∃ p ∈ dodVerts, ∃ q ∈ dodVerts,
-    T' = (dodCen N, zvZsmul ((5 : ℕ) : ℤ) p, zvZsmul ((5 : ℕ) : ℤ) q) ∧ zvDot p N = (1, 1) ∧ zvDot q N = (1, 1) ∧
-    HeptaAngles.dist2 p q = (8, -4) := by
-  decide +kernel
-lemma dod_e2 : (2 / φ) ^ 2 = ev (8, -4) := by
-  rw [div_phi]; simp only [ev]; push_cast; linear_combination 4 * Real.goldenRatio_sq
-theorem dod_rel : BodyRel dodecahedron.body HeptaAngles.dodecahedron.body ((5 : ℕ) : ℝ) := by
-  refine poly_rel (γ := φ / √5) (level := (1, 1)) (cen := dodCen) mem_dod mem_dodCentres dod_e2 (by norm_num)
-    ?_ ?_ dod_A dod_B
-  · intro N _
-    rw [dodCen, evV_smul, smul_smul]; congr 1; push_cast; exact five_gam
-  · intro N hN u
-    simp only [dotProduct_smul, smul_dotProduct, evV_dot, smul_eq_mul]
-    rw [dod_NN N hN]
-    constructor
-    · intro h
-      have h2 := mul_left_cancel₀ gam_pos.ne' h
-      rw [gam] at h2
-      exact ev_injective h2
-    · intro h; rw [h, gam]
-
 theorem real_ico (n : ℕ) : angleCount icosahedron n = aw HeptaAngles.icosahedron n := by
   have hax : icosahedron.axis = evV HeptaAngles.icosahedron.axis :=
     show (![φ, 0, 1] : P3) = evV (gPhi, (0, 0), zI 1) from vec_eq (by evs) (by evs) (by evs)
@@ -956,14 +729,6 @@ theorem real_cube (n : ℕ) : angleCount cube n = aw HeptaAngles.cube n := by
     show (![1, 1, 1] : P3) = evV (zI 1, zI 1, zI 1) from vec_eq (by evs) (by evs) (by evs)
   unfold angleCount
   rw [hax, wnodes_bridge (by norm_num) cube_rel n]
-  exact count_bridge _ (by decide) _ _ (by norm_num)
-
-theorem real_dod (n : ℕ) : angleCount dodecahedron n = aw HeptaAngles.dodecahedron n := by
-  have hax : dodecahedron.axis = evV HeptaAngles.dodecahedron.axis :=
-    show (![φ, 0, 1 / φ] : P3) = evV (gPhi, (0, 0), gInv) from
-      vec_eq (by evs) (by evs) (by rw [one_div_phi]; simp [ev, gInv]; ring)
-  unfold angleCount
-  rw [hax, wnodes_bridge (by norm_num) dod_rel n]
   exact count_bridge _ (by decide) _ _ (by norm_num)
 
 /-! ### The formulas -/
@@ -1053,15 +818,6 @@ lemma icoRef_ev : icoRef = (1 / (3 * (1 : ℝ))) • evV HeptaAngles.icoRef := b
 
 end Bridge
 
-theorem dodecahedron_terms : (List.range 14).map (angleCount dodecahedron) =
-    [162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892] := by
-  have e : List.range 14 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] := by decide
-  rw [e]
-  simp only [List.map_cons, List.map_nil, Bridge.real_dod]
-  rw [HeptaGnomon.whole_dod_0, HeptaGnomon.whole_dod_1, HeptaGnomon.whole_dod_2, HeptaGnomon.whole_dod_3,
-    HeptaGnomon.whole_dod_4, HeptaGnomon.whole_dod_5, HeptaGnomon.whole_dod_6, HeptaGnomon.whole_dod_7,
-    HeptaGnomon.whole_dod_8, HeptaGnomon.whole_dod_9, HeptaGnomon.whole_dod_10, HeptaGnomon.whole_dod_11,
-    HeptaGnomon.whole_dod_12, HeptaGnomon.whole_dod_13]
 theorem icosahedron_terms : (List.range 13).map (angleCount icosahedron) =
     [50, 160, 380, 680, 1140, 1700, 2280, 3100, 3980, 4900, 6020, 7220, 8440] := by
   have e : List.range 13 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] := by decide
@@ -1077,21 +833,12 @@ theorem tetrahedron_formula (n : ℕ) : angleCount tetrahedron n = tetrahedronFo
   rw [Bridge.real_tet, HeptaFormula.tetrahedron_whole, Bridge.fTW_eq]
 theorem cube_formula (n : ℕ) : angleCount cube n = cubeFormula n := by
   rw [Bridge.real_cube, HeptaFormula.cube_whole, Bridge.fC_eq]
-theorem face_planes : (∀ c ∈ dodCentres, ∀ v ∈ dodCorners, v ⬝ᵥ c ≤ c ⬝ᵥ c) ∧
-    (∀ c ∈ cubeCentres, ∀ v ∈ cubeCorners, v ⬝ᵥ c ≤ c ⬝ᵥ c) := by
-  constructor
-  · intro c hc v hv
-    obtain ⟨N, hN, rfl⟩ := (Bridge.mem_dodCentres c).mp hc
-    obtain ⟨u, hu, rfl⟩ := (Bridge.mem_dod v).mp hv
-    simp only [dotProduct_smul, smul_dotProduct, Bridge.evV_dot, smul_eq_mul]
-    rw [Bridge.dod_NN N hN, Bridge.gam]
-    exact mul_le_mul_of_nonneg_left ((HeptaAngles.zpLe_iff _ _).mp (HeptaAngles.faces_bound.1 N hN u hu))
-      Bridge.gam_pos.le
-  · intro c hc v hv
-    obtain ⟨N, hN, rfl⟩ := (Bridge.mem_oct c).mp hc
-    obtain ⟨u, hu, rfl⟩ := (Bridge.mem_cube v).mp hv
-    rw [Bridge.evV_dot, Bridge.evV_dot, Bridge.cube_NN N hN]
-    exact (HeptaAngles.zpLe_iff _ _).mp (HeptaAngles.faces_bound.2 N hN u hu)
+theorem face_planes : ∀ c ∈ cubeCentres, ∀ v ∈ cubeCorners, v ⬝ᵥ c ≤ c ⬝ᵥ c := by
+  intro c hc v hv
+  obtain ⟨N, hN, rfl⟩ := (Bridge.mem_oct c).mp hc
+  obtain ⟨u, hu, rfl⟩ := (Bridge.mem_cube v).mp hv
+  rw [Bridge.evV_dot, Bridge.evV_dot, Bridge.cube_NN N hN]
+  exact (HeptaAngles.zpLe_iff _ _).mp (HeptaAngles.faces_bound.2 N hN u hu)
 theorem icosahedron_nearest_corners :
     (∀ k, icoBeam k ∈ icoCorners ∧ icoBeam k ⬝ᵥ icosahedron.axis = φ ∧
       (2 / 3 : ℝ) • icoBeam k ∈ shellNodes icosahedron.body 0) ∧
@@ -1296,263 +1043,15 @@ theorem half_shell_law (n : ℕ) :
     rw [e, ha, show a + a + 2 * (n + 1) = 2 * (a + n + 1) by ring, show a + a = 2 * a by ring,
       Nat.mul_div_cancel_left _ two_pos, Nat.mul_div_cancel_left _ two_pos]
     nlinarith
-/-- The body pieces: 60 for the dodecahedron, 20 for the icosahedron, 24 for the cube, 4 for the tetrahedron, 8 for the
-octahedron. With `half_shell_law`, whole shell `n` of a solid with `P` body pieces has `P (n + 1)(n + 2)/2` outward and
+/-- The body pieces: 20 for the icosahedron, 24 for the cube, 4 for the tetrahedron, 8 for the octahedron. With `half_shell_law`, whole shell `n` of a solid with `P` body pieces has `P (n + 1)(n + 2)/2` outward and
 `P n(n + 1)/2` inward pieces. -/
-theorem body_pieces : (bodyPieces dodecahedron).ncard = 60 ∧ (bodyPieces icosahedron).ncard = 20 ∧
-    (bodyPieces cube).ncard = 24 ∧ (bodyPieces tetrahedron).ncard = 4 ∧ (bodyPieces octahedron).ncard = 8 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact (Bridge.pieces_card' (by norm_num) Bridge.dod_rel (by decide +kernel)).trans (by decide +kernel)
+theorem body_pieces : (bodyPieces icosahedron).ncard = 20 ∧ (bodyPieces cube).ncard = 24 ∧ (bodyPieces tetrahedron).ncard = 4 ∧ (bodyPieces octahedron).ncard = 8 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · exact (Bridge.pieces_card' one_pos Bridge.ico_rel (by decide +kernel)).trans (by decide +kernel)
   · exact (Bridge.pieces_card' (by norm_num) Bridge.cube_rel (by decide +kernel)).trans (by decide +kernel)
   · exact (Bridge.pieces_card' one_pos Bridge.tet_rel (by decide +kernel)).trans (by decide +kernel)
   · exact (Bridge.pieces_card' one_pos Bridge.oct_rel (by decide +kernel)).trans (by decide +kernel)
 
-namespace Bridge
-open HeptaAngles hiding Tet dist2 triBody polyBody Solid dodecahedron icosahedron cube tetrahedron octahedron angleCount icoRef
-
-lemma evV_add (u v : ZV) : evV (zvAdd u v) = evV u + evV v := by
-  ext i; fin_cases i <;> simp [evV, zvAdd, zpAdd, ev] <;> ring
-
-lemma evV_zsmul (k : ℤ) (u : ZV) : evV (zvZsmul k u) = (k : ℝ) • evV u := by
-  ext i; fin_cases i <;> simp [evV, zvZsmul, zpZsmul, ev] <;> ring
-
-/-- A witness `(m, c1, c2, c3, a, b)`. -/
-abbrev Wit := ℤ × ℤ × ℤ × ℤ × ℤ × ℤ
-
-/-- `m x = c1 C1 + c2 C2 + c3 C3 + 5a A + 5b φA`, `m ≠ 0`, exactly. -/
-def eqOK (A x C1 C2 C3 : ZV) (w : Wit) : Bool :=
-  decide (w.1 ≠ 0) && decide (zvZsmul w.1 x = zvAdd (zvAdd (zvAdd (zvAdd (zvZsmul w.2.1 C1) (zvZsmul w.2.2.1 C2))
-    (zvZsmul w.2.2.2.1 C3)) (zvZsmul (5 * w.2.2.2.2.1) A)) (zvZsmul (5 * w.2.2.2.2.2) (zvSmul gPhi A)))
-
-lemma ev_gPhi : ev gPhi = φ := by simp [ev, gPhi]
-
-lemma eqOK_real {A x C1 C2 C3 : ZV} {w : Wit} (h : eqOK A x C1 C2 C3 w = true) :
-    ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧ (m : ℝ) • ((1 / 5 : ℝ) • evV x) =
-      ∑ l, (c l : ℝ) • (![(1 / 5 : ℝ) • evV C1, (1 / 5 : ℝ) • evV C2, (1 / 5 : ℝ) • evV C3] l) + (a : ℝ) • evV A +
-        (b : ℝ) • (φ • evV A) := by
-  simp only [eqOK, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨hm, he⟩ := h
-  refine ⟨w.1, ![w.2.1, w.2.2.1, w.2.2.2.1], w.2.2.2.2.1, w.2.2.2.2.2, hm, ?_⟩
-  have e := congrArg evV he
-  simp only [evV_add, evV_zsmul, evV_smul, ev_gPhi] at e
-  rw [Fin.sum_univ_three, smul_comm (w.1 : ℝ) (1 / 5 : ℝ), e]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  push_cast
-  module
-
-/-- The checks of one pair, one for each corner `k`. -/
-def chk3 (A : ZV) (xs : List ZV) (C1 C2 C3 : ZV) (W : ℕ → Wit) : Bool :=
-  (List.range 3).all (fun k => eqOK A (xs.getD k zvZero) C1 C2 C3 (W k))
-
-lemma chk3_real {A : ZV} {X1 X2 X3 C1 C2 C3 : ZV} {W : ℕ → Wit} (h : chk3 A [X1, X2, X3] C1 C2 C3 W = true) :
-    ∀ k : Fin 3, ∃ (m : ℤ) (c : Fin 3 → ℤ) (a b : ℤ), m ≠ 0 ∧
-      (m : ℝ) • (![(1 / 5 : ℝ) • evV X1, (1 / 5 : ℝ) • evV X2, (1 / 5 : ℝ) • evV X3] k) =
-      ∑ l, (c l : ℝ) • (![(1 / 5 : ℝ) • evV C1, (1 / 5 : ℝ) • evV C2, (1 / 5 : ℝ) • evV C3] l) + (a : ℝ) • evV A +
-        (b : ℝ) • (φ • evV A) := by
-  simp only [chk3, List.all_eq_true, List.mem_range] at h
-  intro k
-  fin_cases k
-  · exact eqOK_real (h 0 (by norm_num))
-  · exact eqOK_real (h 1 (by norm_num))
-  · exact eqOK_real (h 2 (by norm_num))
-
-def phiT (T : HeptaAngles.Tet) : List ZV := [zvSmul gPhi T.1, zvSmul gPhi T.2.1, zvSmul gPhi T.2.2]
-def lT (T : HeptaAngles.Tet) : List ZV := [T.1, T.2.1, T.2.2]
-
-def dodA : ZV := (gPhi, (0, 0), gInv)
-
-def rowV (r : List ℕ) (k : ℕ) : ZV :=
-  (((r.getD (6 * k) 0 : ℤ) - 8, (r.getD (6 * k + 1) 0 : ℤ) - 8), ((r.getD (6 * k + 2) 0 : ℤ) - 8,
-    (r.getD (6 * k + 3) 0 : ℤ) - 8), ((r.getD (6 * k + 4) 0 : ℤ) - 8, (r.getD (6 * k + 5) 0 : ℤ) - 8))
-def rowT (r : List ℕ) : HeptaAngles.Tet := (rowV r 0, rowV r 1, rowV r 2)
-/-- Body tetrahedron `i`. -/
-def tetAt (i : ℕ) : HeptaAngles.Tet := rowT (dodTable.getD i [])
-/-- The witness `k` of a row starting at `off` (entries stored as value + 100). -/
-def dw (r : List ℕ) (i : ℕ) : ℤ := (r.getD i 0 : ℤ) - 100
-def witAt (r : List ℕ) (off k : ℕ) : Wit :=
-  (dw r (off + 6 * k), dw r (off + 6 * k + 1), dw r (off + 6 * k + 2), dw r (off + 6 * k + 3), dw r (off + 6 * k + 4),
-    dw r (off + 6 * k + 5))
-
-def goldenW : List (List ℕ) := [
-  [16, 4, 105, 95, 100, 100, 101, 103, 115, 50, 115, 110, 95, 105, 105, 100, 95, 95, 100, 105, 105, 95, 100, 100, 101, 103, 105, 50, 115, 110, 115, 115, 105, 150, 85, 85, 85, 90],
-  [17, 4, 105, 95, 100, 100, 101, 103, 105, 100, 95, 95, 100, 105, 115, 50, 115, 110, 95, 105, 105, 95, 100, 100, 101, 103, 105, 50, 110, 115, 115, 115, 105, 150, 85, 85, 85, 90],
-  [31, 4, 105, 105, 100, 100, 101, 103, 105, 100, 105, 105, 100, 105, 115, 150, 85, 90, 95, 105, 105, 105, 100, 100, 99, 97, 105, 150, 90, 85, 85, 85, 105, 50, 115, 115, 115, 110],
-  [32, 4, 105, 105, 100, 100, 101, 103, 115, 150, 85, 90, 95, 105, 105, 100, 105, 105, 100, 105, 105, 105, 100, 100, 99, 97, 105, 150, 85, 90, 85, 85, 105, 50, 115, 115, 115, 110],
-  [25, 7, 105, 95, 100, 100, 101, 103, 115, 50, 110, 115, 95, 105, 105, 100, 95, 95, 100, 105, 105, 95, 100, 100, 101, 103, 105, 150, 85, 85, 85, 90, 105, 50, 115, 110, 115, 115],
-  [26, 7, 105, 95, 100, 100, 101, 103, 105, 100, 95, 95, 100, 105, 115, 50, 110, 115, 95, 105, 105, 95, 100, 100, 101, 103, 105, 150, 85, 85, 85, 90, 105, 50, 110, 115, 115, 115],
-  [42, 7, 105, 105, 100, 100, 101, 103, 105, 100, 105, 105, 100, 105, 115, 150, 90, 85, 95, 105, 105, 105, 100, 100, 99, 97, 105, 50, 115, 115, 115, 110, 105, 150, 90, 85, 85, 85],
-  [43, 7, 105, 105, 100, 100, 101, 103, 115, 150, 90, 85, 95, 105, 105, 100, 105, 105, 100, 105, 105, 105, 100, 100, 99, 97, 105, 50, 115, 115, 115, 110, 105, 150, 85, 90, 85, 85],
-  [10, 13, 115, 120, 105, 100, 105, 95, 105, 100, 105, 105, 100, 95, 115, 150, 90, 85, 105, 95, 110, 95, 105, 105, 100, 105, 105, 125, 90, 90, 95, 95, 105, 75, 115, 110, 105, 110],
-  [10, 21, 105, 105, 100, 100, 99, 97, 105, 100, 105, 105, 100, 95, 115, 150, 90, 85, 105, 95, 105, 105, 100, 100, 101, 103, 105, 50, 115, 115, 85, 90, 105, 150, 90, 85, 115, 115],
-  [10, 37, 105, 95, 100, 100, 101, 103, 105, 100, 95, 95, 100, 105, 115, 50, 110, 115, 95, 105, 105, 95, 100, 100, 101, 103, 105, 150, 85, 85, 85, 90, 105, 50, 110, 115, 115, 115],
-  [10, 55, 115, 80, 95, 100, 95, 105, 105, 100, 95, 95, 100, 105, 115, 50, 110, 115, 95, 105, 110, 105, 95, 95, 100, 105, 105, 75, 110, 110, 95, 95, 105, 125, 85, 90, 105, 110],
-  [11, 13, 115, 120, 105, 100, 105, 95, 115, 150, 90, 85, 105, 95, 105, 100, 105, 105, 100, 95, 110, 95, 105, 105, 100, 105, 105, 125, 90, 90, 95, 95, 105, 75, 110, 115, 105, 110],
-  [11, 21, 105, 105, 100, 100, 99, 97, 115, 150, 90, 85, 105, 95, 105, 100, 105, 105, 100, 95, 105, 105, 100, 100, 101, 103, 105, 50, 115, 115, 85, 90, 105, 150, 85, 90, 115, 115],
-  [11, 37, 105, 95, 100, 100, 101, 103, 115, 50, 110, 115, 95, 105, 105, 100, 95, 95, 100, 105, 105, 95, 100, 100, 101, 103, 105, 150, 85, 85, 85, 90, 105, 50, 115, 110, 115, 115],
-  [11, 55, 115, 80, 95, 100, 95, 105, 115, 50, 110, 115, 95, 105, 105, 100, 95, 95, 100, 105, 110, 105, 95, 95, 100, 105, 105, 75, 110, 110, 95, 95, 105, 125, 90, 85, 105, 110],
-  [57, 13, 115, 80, 95, 100, 105, 95, 105, 100, 95, 95, 100, 95, 115, 50, 110, 115, 105, 95, 110, 105, 95, 95, 100, 95, 105, 75, 110, 110, 105, 105, 105, 125, 85, 90, 95, 90],
-  [58, 13, 115, 80, 95, 100, 105, 95, 115, 50, 110, 115, 105, 95, 105, 100, 95, 95, 100, 95, 110, 105, 95, 95, 100, 95, 105, 75, 110, 110, 105, 105, 105, 125, 90, 85, 95, 90],
-  [16, 19, 115, 120, 100, 105, 105, 95, 105, 100, 105, 105, 100, 95, 115, 150, 85, 90, 105, 95, 110, 95, 105, 105, 100, 105, 105, 75, 115, 110, 105, 110, 105, 125, 90, 90, 95, 95],
-  [16, 34, 115, 80, 100, 95, 95, 105, 115, 50, 115, 110, 95, 105, 105, 100, 95, 95, 100, 105, 110, 105, 95, 95, 100, 105, 105, 125, 90, 85, 105, 110, 105, 75, 110, 110, 95, 95],
-  [16, 49, 105, 105, 100, 100, 99, 97, 105, 100, 105, 105, 100, 95, 115, 150, 85, 90, 105, 95, 105, 105, 100, 100, 101, 103, 105, 150, 90, 85, 115, 115, 105, 50, 115, 115, 85, 90],
-  [17, 19, 115, 120, 100, 105, 105, 95, 115, 150, 85, 90, 105, 95, 105, 100, 105, 105, 100, 95, 110, 95, 105, 105, 100, 105, 105, 75, 110, 115, 105, 110, 105, 125, 90, 90, 95, 95],
-  [17, 34, 115, 80, 100, 95, 95, 105, 105, 100, 95, 95, 100, 105, 115, 50, 115, 110, 95, 105, 110, 105, 95, 95, 100, 105, 105, 125, 85, 90, 105, 110, 105, 75, 110, 110, 95, 95],
-  [17, 49, 105, 105, 100, 100, 99, 97, 115, 150, 85, 90, 105, 95, 105, 100, 105, 105, 100, 95, 105, 105, 100, 100, 101, 103, 105, 150, 85, 90, 115, 115, 105, 50, 115, 115, 85, 90],
-  [31, 19, 115, 80, 100, 95, 105, 95, 115, 50, 115, 110, 105, 95, 105, 100, 95, 95, 100, 95, 110, 105, 95, 95, 100, 95, 105, 125, 90, 85, 95, 90, 105, 75, 110, 110, 105, 105],
-  [32, 19, 115, 80, 100, 95, 105, 95, 105, 100, 95, 95, 100, 95, 115, 50, 115, 110, 105, 95, 110, 105, 95, 95, 100, 95, 105, 125, 85, 90, 95, 90, 105, 75, 110, 110, 105, 105],
-  [57, 21, 105, 95, 100, 100, 99, 97, 105, 100, 95, 95, 100, 95, 115, 50, 110, 115, 105, 95, 105, 95, 100, 100, 99, 97, 105, 150, 85, 85, 115, 110, 105, 50, 110, 115, 85, 85],
-  [58, 21, 105, 95, 100, 100, 99, 97, 115, 50, 110, 115, 105, 95, 105, 100, 95, 95, 100, 95, 105, 95, 100, 100, 99, 97, 105, 150, 85, 85, 115, 110, 105, 50, 115, 110, 85, 85],
-  [25, 28, 115, 120, 105, 100, 105, 95, 115, 150, 90, 85, 105, 95, 105, 100, 105, 105, 100, 95, 110, 95, 105, 105, 100, 105, 105, 125, 90, 90, 95, 95, 105, 75, 110, 115, 105, 110],
-  [25, 40, 115, 80, 95, 100, 95, 105, 115, 50, 110, 115, 95, 105, 105, 100, 95, 95, 100, 105, 110, 105, 95, 95, 100, 105, 105, 75, 110, 110, 95, 95, 105, 125, 90, 85, 105, 110],
-  [25, 51, 105, 105, 100, 100, 99, 97, 115, 150, 90, 85, 105, 95, 105, 100, 105, 105, 100, 95, 105, 105, 100, 100, 101, 103, 105, 50, 115, 115, 85, 90, 105, 150, 85, 90, 115, 115],
-  [26, 28, 115, 120, 105, 100, 105, 95, 105, 100, 105, 105, 100, 95, 115, 150, 90, 85, 105, 95, 110, 95, 105, 105, 100, 105, 105, 125, 90, 90, 95, 95, 105, 75, 115, 110, 105, 110],
-  [26, 40, 115, 80, 95, 100, 95, 105, 105, 100, 95, 95, 100, 105, 115, 50, 110, 115, 95, 105, 110, 105, 95, 95, 100, 105, 105, 75, 110, 110, 95, 95, 105, 125, 85, 90, 105, 110],
-  [26, 51, 105, 105, 100, 100, 99, 97, 105, 100, 105, 105, 100, 95, 115, 150, 90, 85, 105, 95, 105, 105, 100, 100, 101, 103, 105, 50, 115, 115, 85, 90, 105, 150, 90, 85, 115, 115],
-  [42, 28, 115, 80, 95, 100, 105, 95, 105, 100, 95, 95, 100, 95, 115, 50, 110, 115, 105, 95, 110, 105, 95, 95, 100, 95, 105, 75, 110, 110, 105, 105, 105, 125, 85, 90, 95, 90],
-  [43, 28, 115, 80, 95, 100, 105, 95, 115, 50, 110, 115, 105, 95, 105, 100, 95, 95, 100, 95, 110, 105, 95, 95, 100, 95, 105, 75, 110, 110, 105, 105, 105, 125, 90, 85, 95, 90],
-  [31, 34, 115, 120, 100, 105, 95, 105, 105, 100, 105, 105, 100, 105, 115, 150, 85, 90, 95, 105, 110, 95, 105, 105, 100, 95, 105, 75, 115, 110, 95, 90, 105, 125, 90, 90, 105, 105],
-  [31, 49, 105, 95, 100, 100, 99, 97, 115, 50, 115, 110, 105, 95, 105, 100, 95, 95, 100, 95, 105, 95, 100, 100, 99, 97, 105, 50, 115, 110, 85, 85, 105, 150, 85, 85, 115, 110],
-  [32, 34, 115, 120, 100, 105, 95, 105, 115, 150, 85, 90, 95, 105, 105, 100, 105, 105, 100, 105, 110, 95, 105, 105, 100, 95, 105, 75, 110, 115, 95, 90, 105, 125, 90, 90, 105, 105],
-  [32, 49, 105, 95, 100, 100, 99, 97, 105, 100, 95, 95, 100, 95, 115, 50, 115, 110, 105, 95, 105, 95, 100, 100, 99, 97, 105, 50, 110, 115, 85, 85, 105, 150, 85, 85, 115, 110],
-  [57, 37, 105, 105, 100, 100, 101, 103, 105, 100, 105, 105, 100, 105, 115, 150, 90, 85, 95, 105, 105, 105, 100, 100, 99, 97, 105, 50, 115, 115, 115, 110, 105, 150, 90, 85, 85, 85],
-  [58, 37, 105, 105, 100, 100, 101, 103, 115, 150, 90, 85, 95, 105, 105, 100, 105, 105, 100, 105, 105, 105, 100, 100, 99, 97, 105, 50, 115, 115, 115, 110, 105, 150, 85, 90, 85, 85],
-  [42, 40, 115, 120, 105, 100, 95, 105, 105, 100, 105, 105, 100, 105, 115, 150, 90, 85, 95, 105, 110, 95, 105, 105, 100, 95, 105, 125, 90, 90, 105, 105, 105, 75, 115, 110, 95, 90],
-  [43, 40, 115, 120, 105, 100, 95, 105, 115, 150, 90, 85, 95, 105, 105, 100, 105, 105, 100, 105, 110, 95, 105, 105, 100, 95, 105, 125, 90, 90, 105, 105, 105, 75, 110, 115, 95, 90],
-  [42, 51, 105, 95, 100, 100, 99, 97, 105, 100, 95, 95, 100, 95, 115, 50, 110, 115, 105, 95, 105, 95, 100, 100, 99, 97, 105, 150, 85, 85, 115, 110, 105, 50, 110, 115, 85, 85],
-  [43, 51, 105, 95, 100, 100, 99, 97, 115, 50, 110, 115, 105, 95, 105, 100, 95, 95, 100, 95, 105, 95, 100, 100, 99, 97, 105, 150, 85, 85, 115, 110, 105, 50, 115, 110, 85, 85],
-  [57, 55, 115, 120, 105, 100, 95, 105, 105, 100, 105, 105, 100, 105, 115, 150, 90, 85, 95, 105, 110, 95, 105, 105, 100, 95, 105, 125, 90, 90, 105, 105, 105, 75, 115, 110, 95, 90],
-  [58, 55, 115, 120, 105, 100, 95, 105, 115, 150, 90, 85, 95, 105, 105, 100, 105, 105, 100, 105, 110, 95, 105, 105, 100, 95, 105, 125, 90, 90, 105, 105, 105, 75, 110, 115, 95, 90]]
-
-def rationalW : List (List ℕ) := [
-  [0, 47, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [3, 45, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [4, 19, 105, 110, 95, 95, 101, 98, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 110, 105, 95, 95, 99, 102, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [4, 34, 105, 90, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 110, 95, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [4, 49, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [5, 52, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [7, 28, 105, 110, 95, 95, 101, 98, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 110, 105, 95, 95, 99, 102, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [7, 40, 105, 90, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 110, 95, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [7, 51, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [8, 50, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [10, 11, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 105, 110, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 105, 110],
-  [10, 57, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [10, 58, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 95, 90, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 105, 110],
-  [11, 57, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 95, 90, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 105, 110],
-  [11, 58, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [12, 56, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [13, 21, 110, 95, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 105, 90, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [13, 37, 110, 105, 95, 95, 99, 102, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 110, 95, 95, 101, 98, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [13, 55, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [14, 59, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [15, 33, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [16, 17, 105, 105, 100, 100, 100, 100, 115, 150, 85, 75, 105, 110, 105, 100, 100, 105, 100, 100, 105, 105, 100, 100, 100, 100, 115, 150, 85, 75, 105, 110, 105, 100, 100, 105, 100, 100],
-  [16, 31, 105, 95, 100, 100, 100, 100, 115, 50, 115, 125, 95, 90, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 115, 50, 115, 125, 105, 110, 105, 100, 100, 95, 100, 100],
-  [16, 32, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [17, 31, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [17, 32, 105, 95, 100, 100, 100, 100, 115, 50, 115, 125, 95, 90, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 115, 50, 115, 125, 105, 110, 105, 100, 100, 95, 100, 100],
-  [18, 30, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [19, 34, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [19, 49, 110, 95, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 105, 90, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [20, 38, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [21, 37, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [21, 55, 105, 110, 95, 95, 99, 102, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 110, 105, 95, 95, 101, 98, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [22, 36, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [25, 26, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 105, 110, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 105, 110],
-  [25, 42, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 95, 90, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 105, 110],
-  [25, 43, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [26, 42, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [26, 43, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 95, 90, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 115, 50, 125, 115, 105, 110],
-  [27, 41, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [28, 40, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [28, 51, 110, 95, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 105, 90, 105, 105, 101, 98, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [29, 44, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 105, 95, 100, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [31, 32, 105, 105, 100, 100, 100, 100, 115, 150, 85, 75, 95, 90, 105, 100, 100, 105, 100, 100, 105, 105, 100, 100, 100, 100, 115, 150, 85, 75, 95, 90, 105, 100, 100, 105, 100, 100],
-  [34, 49, 110, 105, 95, 95, 101, 98, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100, 105, 110, 95, 95, 99, 102, 105, 100, 100, 95, 100, 100, 105, 100, 95, 100, 100, 100],
-  [37, 55, 105, 90, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100, 110, 95, 105, 105, 99, 102, 105, 100, 105, 100, 100, 100, 105, 100, 100, 105, 100, 100],
-  [40, 51, 110, 105, 95, 95, 101, 98, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100, 105, 110, 95, 95, 99, 102, 105, 100, 95, 100, 100, 100, 105, 100, 100, 95, 100, 100],
-  [42, 43, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 95, 90, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 95, 90],
-  [57, 58, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 95, 90, 105, 105, 100, 100, 100, 100, 105, 100, 105, 100, 100, 100, 115, 150, 75, 85, 95, 90]]
-
-def goldenOK : Bool := goldenW.all (fun r =>
-  chk3 dodA (phiT (tetAt (r.getD 1 0))) (tetAt (r.getD 0 0)).1 (tetAt (r.getD 0 0)).2.1 (tetAt (r.getD 0 0)).2.2
-      (witAt r 2) &&
-    chk3 dodA (lT (tetAt (r.getD 0 0))) (zvSmul gPhi (tetAt (r.getD 1 0)).1) (zvSmul gPhi (tetAt (r.getD 1 0)).2.1)
-      (zvSmul gPhi (tetAt (r.getD 1 0)).2.2) (witAt r 20))
-
-def rationalOK : Bool := rationalW.all (fun r =>
-  chk3 dodA (lT (tetAt (r.getD 1 0))) (tetAt (r.getD 0 0)).1 (tetAt (r.getD 0 0)).2.1 (tetAt (r.getD 0 0)).2.2
-      (witAt r 2) &&
-    chk3 dodA (lT (tetAt (r.getD 0 0))) (tetAt (r.getD 1 0)).1 (tetAt (r.getD 1 0)).2.1 (tetAt (r.getD 1 0)).2.2
-      (witAt r 20))
-
-lemma dodTable_eq : dodTable.map rowT = HeptaAngles.dodBody := by decide +kernel
-
-lemma dod_axis : dodecahedron.axis = evV dodA :=
-  show (![φ, 0, 1 / φ] : P3) = evV (gPhi, (0, 0), gInv) from
-    vec_eq (by evs) (by evs) (by rw [one_div_phi]; simp [ev, gInv]; ring)
-
-lemma dodCone_eq (i : Fin 60) : dodCone i = ![(1 / 5 : ℝ) • evV (tetAt i).1, (1 / 5 : ℝ) • evV (tetAt i).2.1,
-    (1 / 5 : ℝ) • evV (tetAt i).2.2] := by
-  funext k; fin_cases k <;> rfl
-
-lemma phi_vec (X1 X2 X3 : ZV) (k : Fin 3) :
-    φ • (![(1 / 5 : ℝ) • evV X1, (1 / 5 : ℝ) • evV X2, (1 / 5 : ℝ) • evV X3] k) =
-    ![(1 / 5 : ℝ) • evV (zvSmul gPhi X1), (1 / 5 : ℝ) • evV (zvSmul gPhi X2), (1 / 5 : ℝ) • evV (zvSmul gPhi X3)] k := by
-  fin_cases k <;> simp [evV_smul, ev_gPhi] <;> exact smul_comm _ _ _
-
-lemma mem_W {L : List (List ℕ)} {P : List (Fin 60 × Fin 60)}
-    (hP : P.map (fun p => (p.1.val, p.2.val)) = L.map (fun r => (r.getD 0 0, r.getD 1 0)))
-    {p : Fin 60 × Fin 60} (hp : p ∈ P) : ∃ r ∈ L, r.getD 0 0 = p.1.val ∧ r.getD 1 0 = p.2.val := by
-  have : (p.1.val, p.2.val) ∈ L.map (fun r => (r.getD 0 0, r.getD 1 0)) := hP ▸ List.mem_map_of_mem hp
-  obtain ⟨r, hr, h⟩ := List.mem_map.mp this
-  simp only [Prod.mk.injEq] at h
-  exact ⟨r, hr, h.1, h.2⟩
-
-lemma tetAt_mem (i : Fin 60) : tetAt i ∈ HeptaAngles.dodBody := by
-  have hl : dodTable.length = 60 := by decide +kernel
-  have hi : (i : ℕ) < dodTable.length := by omega
-  rw [← dodTable_eq, tetAt, List.getD_eq_getElem _ _ hi]
-  exact List.mem_map_of_mem (List.getElem_mem hi)
-
-end Bridge
-
-/-- The golden cone pairs of the dodecahedron: the rows of `dodTable` are body tetrahedra; for the 48 pairs of
-`goldenPairs`, `V_i = φ V_j`; for the 48 pairs of `rationalPairs`, `V_i = V_j`; the 96 pairs are distinct. -/
-theorem dodecahedron_golden_pairs :
-    (∀ i : Fin 60, (dodCone i 0, dodCone i 1, dodCone i 2) ∈ dodecahedron.body) ∧
-    (∀ p ∈ goldenPairs, GoldenIncl dodecahedron.axis (dodCone p.1) (dodCone p.2) ∧
-      GoldenInclRev dodecahedron.axis (dodCone p.1) (dodCone p.2)) ∧
-    (∀ p ∈ rationalPairs, RationalIncl dodecahedron.axis (dodCone p.1) (dodCone p.2) ∧
-      RationalIncl dodecahedron.axis (dodCone p.2) (dodCone p.1)) ∧
-    goldenPairs.length = 48 ∧ rationalPairs.length = 48 ∧ (goldenPairs ++ rationalPairs).Nodup := by
-  have gok : Bridge.goldenOK = true := by decide +kernel
-  have rok : Bridge.rationalOK = true := by decide +kernel
-  have gP : goldenPairs.map (fun p => (p.1.val, p.2.val)) =
-      Bridge.goldenW.map (fun r => (r.getD 0 0, r.getD 1 0)) := by decide +kernel
-  have rP : rationalPairs.map (fun p => (p.1.val, p.2.val)) =
-      Bridge.rationalW.map (fun r => (r.getD 0 0, r.getD 1 0)) := by decide +kernel
-  refine ⟨fun i => ?_, fun p hp => ?_, fun p hp => ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
-  · have hm := Bridge.dod_rel.2 _ (Bridge.tetAt_mem i)
-    rw [Bridge.dodCone_eq]
-    convert hm using 1
-    simp only [Bridge.scT, Bridge.evT]
-    norm_num
-  · obtain ⟨e, he, h0, h1⟩ := Bridge.mem_W gP hp
-    have h := List.all_eq_true.mp gok e he
-    simp only [Bool.and_eq_true, h0, h1] at h
-    rw [Bridge.dod_axis, Bridge.dodCone_eq, Bridge.dodCone_eq]
-    refine ⟨fun k => ?_, fun k => ?_⟩
-    · rw [Bridge.phi_vec]; exact Bridge.chk3_real h.1 k
-    · obtain ⟨m, c, a, b, hm, h2⟩ := Bridge.chk3_real h.2 k
-      refine ⟨m, c, a, b, hm, ?_⟩
-      rw [h2]
-      simp only [Bridge.phi_vec]
-  · obtain ⟨e, he, h0, h1⟩ := Bridge.mem_W rP hp
-    have h := List.all_eq_true.mp rok e he
-    simp only [Bool.and_eq_true, h0, h1] at h
-    rw [Bridge.dod_axis, Bridge.dodCone_eq, Bridge.dodCone_eq]
-    exact ⟨Bridge.chk3_real h.1, Bridge.chk3_real h.2⟩
 /-- The icosahedron formula holds for every whole shell. -/
 theorem icosahedron_formula (n : ℕ) : angleCount icosahedron n = icosahedronFormula n := by
   rw [Bridge.real_ico]
@@ -1566,45 +1065,5 @@ theorem icosahedron_formula (n : ℕ) : angleCount icosahedron n = icosahedronFo
     have h1 : 9 * n * n = 9 * n ^ 2 := by ring
     have h2 : (n % 3 = 0) = (3 ∣ n) := propext Nat.dvd_iff_mod_eq_zero.symm
     simp only [h1, h2]
-
-/-- The dodecahedron bound holds for every whole shell. -/
-theorem dodecahedron_bound (n : ℕ) : (angleCount dodecahedron n : ℤ) ≤ dodecahedronBound n := by
-  rw [Bridge.real_dod]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [HeptaGnomon.whole_dod_0]; simp [dodecahedronBound]
-  · have h := HeptaFormula.Dod.aw_dod_le hn
-    have hpsi : HeptaFormula.psi n = (∑ m ∈ Finset.Icc 2 (n + 1), m.totient) +
-        ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient := by
-      unfold HeptaFormula.psi
-      rw [Bridge.phiSum_any]
-      unfold HeptaFormula.phiSum
-      rw [Bridge.listSum_eq Nat.totient (n + 2) (2 * n + 3) _ Odd Bridge.odd_iff]
-    unfold HeptaFormula.Dod.fDb at h
-    rw [hpsi] at h
-    have hsq : 216 * n * n = 216 * (n * n) := by ring
-    rw [hsq] at h
-    unfold dodecahedronBound
-    rw [if_neg (show n ≠ 0 by omega)]
-    generalize HeptaAngles.aw HeptaAngles.dodecahedron n = A at h ⊢
-    generalize (∑ m ∈ Finset.Icc 2 (n + 1), m.totient) + ∑ m ∈ (Finset.Icc (n + 2) (2 * n + 3)).filter Odd, m.totient
-      = S at h ⊢
-    have hN : ((n : ℤ)) ^ 2 = ((n * n : ℕ) : ℤ) := by push_cast; ring
-    rw [hN]
-    generalize n * n = N at h ⊢
-    rcases Nat.even_or_odd n with he | ho
-    · rw [he.neg_one_pow]
-      have h2 : n % 2 = 0 := Nat.even_iff.mp he
-      by_cases h3 : 3 ∣ n
-      · have h3' : n % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h3
-        simp only [h2, h3', h3, if_true] at h ⊢; omega
-      · have h3' : ¬ n % 3 = 0 := fun e => h3 (Nat.dvd_iff_mod_eq_zero.mpr e)
-        simp only [h2, h3', h3, if_true, if_false] at h ⊢; omega
-    · rw [ho.neg_one_pow]
-      have h2 : ¬ n % 2 = 0 := by have := Nat.odd_iff.mp ho; omega
-      by_cases h3 : 3 ∣ n
-      · have h3' : n % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h3
-        simp only [h2, h3', h3, if_true, if_false] at h ⊢; omega
-      · have h3' : ¬ n % 3 = 0 := fun e => h3 (Nat.dvd_iff_mod_eq_zero.mpr e)
-        simp only [h2, h3', h3, if_false] at h ⊢; omega
 
 end HeptaShells

@@ -3,11 +3,11 @@
 version: "v0.4"
 
 project:
-  name: "Angles round the axis, shell by shell: the heptahedra builds of the five Platonic solids"
+  name: "Angles round the axis, shell by shell: the heptahedra builds of the tetrahedron, cube, octahedron and icosahedron"
   description: >-
     Join the centre O of a Platonic solid to its faces by tetrahedra
-    O, T1, T2, T3 (one per triangle face; for the cube and the dodecahedron
-    one per edge of each face, T1 the face centre), and cut each tetrahedron
+    O, T1, T2, T3 (one per triangle face; for the cube one per edge of
+    each face, T1 the face centre), and cut each tetrahedron
     at T1, T2, T3 by a third: the cut piece has the ten corners O and
     (2/3) Tx + (1/3) Ty. Shell n of the build is the set of copies of the
     pieces moved by (2/3)(a T1 + b T2 + c T3), a + b + c = n, a, b, c whole
@@ -20,17 +20,13 @@ project:
     whole shell n that are not on the axis (the distinct rays of their
     projections on the plane perpendicular to the axis). The entry proves,
     for the solids in standard coordinates in real 3-space: the count for
-    the dodecahedron, whole shells 0 to 13 (162, 648, 1596, 2844, 4788,
-    7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892); for the
-    icosahedron, whole shells 0 to 12 (50, 160, 380, 680, 1140, 1700, 2280,
+    the icosahedron, whole shells 0 to 12 (50, 160, 380, 680, 1140, 1700, 2280,
     3100, 3980, 4900, 6020, 7220, 8440); and for the octahedron, the
     tetrahedron and the cube a closed formula for every whole shell n as a
     sum of Euler's totient (the cube formula also counts the r <= m/4 prime to m); for the icosahedron a
-    totient formula for every whole shell; for the dodecahedron an upper
-    bound for every whole shell. It proves DICTO's half-shell law (per
+    formula for every whole shell (a quadratic part and totient sums). It proves DICTO's half-shell law (per
     body piece, whole shell n has (n + 1)(n + 2)/2 outward and n(n + 1)/2
-    inward pieces), the numbers of body pieces (60, 20, 24, 4, 8), and 96
-    finite facts on pairs of cones of the dodecahedron. It also proves that the five corners of the
+    inward pieces), and the numbers of body pieces (20, 24, 4, 8). It also proves that the five corners of the
     icosahedron next to A lie at 0, 72, 144, 216 and 288 degrees round the
     axis, counter-clockwise seen from A, with 0 at the stated reference
     node. The counts are proved in an exact model with coordinates in
@@ -39,7 +35,7 @@ project:
     a lattice argument), and a bridge shows that the readable real
     definitions are that model. The pieces, shells and window fillers are
     those of DICTO's paper #126, Version 4 (Theorems 7-8); the counts are
-    new in this entry.
+    those of DICTO's counts paper (counts paper DOI after release).
   authors:
     - "DICTO"
   license: "Apache-2.0"
@@ -62,16 +58,26 @@ sources:
       The pieces, the shells and the turned window fillers (Theorems 7-8)
       are formalised from this paper; the counts are new in this entry,
       counting all corners of the pieces of whole shell n (with the turned window fillers, #126 Theorems 7-8): the
-      terms of the dodecahedron for whole shells 0 to 13 and of the
-      icosahedron for whole shells 0 to 12; the formulas of the octahedron,
+      terms of the icosahedron for whole shells 0 to 12; the formulas of the octahedron,
       the tetrahedron and the cube for every whole shell; the opening of the
       icosahedron (0, 72, 144, 216, 288 degrees); the icosahedron formula
-      and an upper bound for the dodecahedron for every whole shell; DICTO's
-      half-shell law and the numbers of body pieces; 96 cone-pair facts of
-      the dodecahedron. Not formalised: the second reading (only the corners
-      that are no corner of an earlier whole shell); the dodecahedron beyond
-      whole shell 13 other than the upper bound, and an exact formula for
-      it. The other results of the paper are not part of this entry.
+      for every whole shell; DICTO's half-shell law and the numbers of body
+      pieces. Not formalised: the second reading (only the corners that are
+      no corner of an earlier whole shell); counts for the dodecahedron. The
+      other results of the paper are not part of this entry.
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "participated"
+  - title: "DICTO's counts paper on the heptahedra whole shells"
+    authors:
+      - "DICTO"
+    id: "(counts paper DOI after release)"
+    type: "paper"
+    location: "(counts paper DOI after release)"
+    relationship: "formalizes"
+    note: >-
+      The angle counts of the whole shells for the tetrahedron, cube,
+      octahedron and icosahedron, and DICTO's half-shell law, as stated and
+      proved in this entry.
     license: "CC-BY-SA-4.0"
     author_endorsement: "participated"
   - title: "On the space-filling heptahedra"
@@ -111,27 +117,20 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (namespace HeptaShells), for the five solids in the stated
-    coordinates and with the stated axes (dodecahedron through the corner
-    (phi, 0, 1/phi), icosahedron through (phi, 0, 1), cube and tetrahedron
+    Formalised (namespace HeptaShells), for the four solids in the stated
+    coordinates and with the stated axes (icosahedron through (phi, 0, 1), cube and tetrahedron
     through (1, 1, 1), octahedron through (1, 0, 0)), counting all corners
     of the pieces of whole shell n (shell n with the turned window fillers,
-    #126 Theorems 7-8) that are not on the axis: dodecahedron_terms (whole
-    shells 0 to 13), icosahedron_terms (whole shells 0 to 12),
+    #126 Theorems 7-8) that are not on the axis: icosahedron_terms (whole shells 0 to 12),
     octahedron_formula, tetrahedron_formula, cube_formula (every whole
     shell n), icosahedron_nearest_corners, icosahedron_reference,
     icosahedron_opening (the opening of the icosahedron, from shell 0, the
-    body), face_planes (a check of the stated face centres of the cube and
-    the dodecahedron), icosahedron_formula (every whole shell n),
-    dodecahedron_bound (an upper bound for every whole shell n),
-    half_shell_law (DICTO's half-shell law, per body piece), body_pieces
-    (60, 20, 24, 4, 8), dodecahedron_golden_pairs (96 listed cone-pair
-    facts). Not formalised: counts on the shells without
+    body), face_planes (a check of the stated face centres of the cube),
+    icosahedron_formula (every whole shell n), half_shell_law (DICTO's
+    half-shell law, per body piece), body_pieces (20, 24, 4, 8). Not formalised: counts on the shells without
     the window fillers; the second reading, which
     counts only the corners that are no corner of an earlier whole shell;
-    the dodecahedron beyond whole shell 13 other than the upper bound, and
-    an exact formula for it; that no pairs of cones other than the 96
-    listed have the stated properties; other axes, and that the counts do not
+    counts for the dodecahedron; other axes, and that the counts do not
     depend on the corner chosen for the axis or on the size and position of
     the solid; that the ten listed corners are the corners of the cut piece
     as a solid and that the stated face centres are the centroids of the
@@ -160,12 +159,13 @@ automation:
         hardware: "local Linux workstation"
       prompting_notes: >-
         DICTO set the question (the number of distinct angles round the axis,
-        shell by shell, for the five solids), the definition of the shells
+        shell by shell, for the Platonic solids), the definition of the shells
         and the reading to count; on 21 December he decided that the count
         is of whole shells, with the turned window fillers of #126; for
         version 2 he set the half-shell law (his observation), the
-        icosahedron formula for every whole shell, the dodecahedron bound
-        and the cone-pair facts; the agent built the exact model, the
+        icosahedron formula for every whole shell and the numbers of body
+        pieces, and placed the dodecahedron in an entry of its own; the
+        agent built the exact model, the
         formulas and the bridge to the real definitions, with milestone
         builds and failing controls.
   spend_usd: "subscription-based"
@@ -178,14 +178,13 @@ automation:
 fidelity:
   divergences: >-
     (1) The solids are fixed in standard coordinates with centre O at the
-    origin (dodecahedron of edge 2/phi, icosahedron, cube of edge 2,
+    origin (icosahedron, cube of edge 2,
     tetrahedron and octahedron as stated in Challenge.lean), each with one
     stated axis through a corner. (2) A body is the set of ordered triples
     (T1, T2, T3), so each face (or face edge) occurs in every order of its
     corners; the set of nodes of a shell does not depend on the order. A
-    face of the cube or the dodecahedron is given by its centre c, as the
-    corners v with v . c = c . c; the centres are listed explicitly, the
-    dodecahedron's as (phi / sqrt 5)(+-1, 0, +-phi) and cyclic shifts. (3)
+    face of the cube is given by its centre c, as the corners v with
+    v . c = c . c; the centres are listed explicitly. (3)
     The cut piece is represented by its ten corners only (pieceCorners),
     not as a solid; a turned window filler by the point reflections of
     those corners in (1/3)(T1 + T2 + T3), moved (windowNodes). (4) The angle of a node is represented by the ray (set
@@ -216,18 +215,12 @@ review:
     claimed when the fillers of one body tetrahedron are left out, with a term changed by one,
     and with the tetrahedron formula without the class m = 2n + 4 (mod 6) are rejected (README.md,
     Checking); so are copies of the version 2 statements with a changed
-    term (the icosahedron formula with 2n + 5, the dodecahedron bound with
-    92 for 129, the half-shell law with (n + 1)(n + 3)/2, 61 body pieces
-    of the dodecahedron, a golden pair reversed). The paper has not had human peer review.
+    term (the icosahedron formula with 2n + 5, the half-shell law with
+    (n + 1)(n + 3)/2, 21 body pieces of the icosahedron). The paper has not had human peer review.
 
 alignment:
   namespace: "HeptaShells"
   statements:
-    - source: "new in this entry, on the whole shells of #126 Version 4 (Theorems 7-8): the dodecahedron terms"
-      lean: "HeptaShells.dodecahedron_terms"
-      module: "Challenge"
-      status: "proved"
-      note: "Whole shells 0 to 13 only (with the turned window fillers, #126 Theorems 7-8), axis through the corner (phi, 0, 1/phi), all corners of the pieces of whole shell n off the axis: 162, 648, 1596, 2844, 4788, 7176, 9624, 12936, 16692, 20652, 25284, 30456, 35580, 41892."
     - source: "new in this entry, on #126 Version 4: the icosahedron terms"
       lean: "HeptaShells.icosahedron_terms"
       module: "Challenge"
@@ -248,11 +241,11 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Every whole shell n >= 0 (with the turned window fillers, #126 Theorems 7-8), axis through the corner (1, 1, 1): the count is 6 (1 + sum of totient(m) over m in [2, 2n + 3] + 2 times the sum over odd m in [2n + 5, 4n + 5] of the number of 1 <= r <= m/4 prime to m)."
-    - source: "new in this entry, on #126 Version 4: the face centres used for the cube and the dodecahedron"
+    - source: "new in this entry, on #126 Version 4: the face centres used for the cube"
       lean: "HeptaShells.face_planes"
       module: "Challenge"
       status: "proved"
-      note: "For each stated face centre c of the dodecahedron and of the cube, every corner v of the solid has v . c <= c . c. It does not prove that c is the centroid of a face."
+      note: "For each stated face centre c of the cube, every corner v of the solid has v . c <= c . c. It does not prove that c is the centroid of a face."
     - source: "new in this entry, on #126 Version 4: the opening of the icosahedron, the five corners next to the axis"
       lean: "HeptaShells.icosahedron_nearest_corners"
       module: "Challenge"
@@ -273,11 +266,6 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Every whole shell n (with the turned window fillers, #126 Theorems 7-8), axis through the corner (phi, 0, 1): a(0) = 50 and, for n >= 1, a(n) = 10 (floor(9 n^2 / 2) + 2n + 4 - 2 [3 | n] + sum of totient(m) over m in [3, n + 1] + sum over odd m in [n + 2, 2n + 3])."
-    - source: "new in this entry, on #126 Version 4: an upper bound for the dodecahedron"
-      lean: "HeptaShells.dodecahedron_bound"
-      module: "Challenge"
-      status: "proved"
-      note: "Every whole shell n, axis through the corner (phi, 0, 1/phi): a(n) <= F(n), F(0) = 162 and, for n >= 1, F(n) = 12 Psi(n) + 216 n^2 + 258 n + 129 + 3 (-1)^n - 120 [3 | n], Psi(n) = sum of totient(m) over m in [2, n + 1] + sum over odd m in [n + 2, 2n + 3]. An upper bound only; not an exact formula."
     - source: "DICTO's half-shell law (his observation), on the whole shells of #126 Version 4"
       lean: "HeptaShells.half_shell_law"
       module: "Challenge"
@@ -287,12 +275,7 @@ alignment:
       lean: "HeptaShells.body_pieces"
       module: "Challenge"
       status: "proved"
-      note: "The body pieces (body tetrahedra up to the order of T1, T2, T3) number 60, 20, 24, 4, 8 for the dodecahedron, icosahedron, cube, tetrahedron, octahedron."
-    - source: "new in this entry: cone-pair facts of the dodecahedron"
-      lean: "HeptaShells.dodecahedron_golden_pairs"
-      module: "Challenge"
-      status: "proved"
-      note: "The 60 listed cones are body tetrahedra of the dodecahedron; for 48 listed ordered pairs, phi times cone j and cone i lie in each other's rational span with the axis line Q(phi) A; for 48 listed pairs, cones i and j do; the 96 pairs are distinct. Not stated: that no other pair has these properties."
+      note: "The body pieces (body tetrahedra up to the order of T1, T2, T3) number 20, 24, 4, 8 for the icosahedron, cube, tetrahedron, octahedron."
 
 acknowledgements: >-
   Mathlib and the Lean FRO toolchain; the Palomar template. Mathematical

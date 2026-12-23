@@ -1,4 +1,4 @@
-HeptaAngles.Arith HeptaAngles.Key HeptaAngles.Count HeptaAngles.Shells HeptaAngles.Solids HeptaAngles.Opening HeptaAngles.Checks HeptaAngles.Whole HeptaFormula.Farey HeptaFormula.Defs HeptaFormula.Sector HeptaFormula.Octa HeptaFormula.Plane HeptaFormula.Tetra HeptaFormula.Cube HeptaFormula.Whole HeptaFormula.NodeCond HeptaFormula.IcoPlane HeptaFormula.IcoCones HeptaFormula.IcoCount HeptaFormula.DodBound HeptaGnomon.Split HeptaGnomon.Frame HeptaGnomon.Blocks HeptaGnomon.Whole HeptaGnomon.Parts
+HeptaAngles.Arith HeptaAngles.Key HeptaAngles.Count HeptaAngles.Shells HeptaAngles.Solids HeptaAngles.Opening HeptaAngles.Checks HeptaAngles.Whole HeptaFormula.Farey HeptaFormula.Defs HeptaFormula.Sector HeptaFormula.Octa HeptaFormula.Plane HeptaFormula.Tetra HeptaFormula.Cube HeptaFormula.Whole HeptaFormula.NodeCond HeptaFormula.IcoPlane HeptaFormula.IcoCones HeptaFormula.IcoCount HeptaGnomon.Split HeptaGnomon.Frame HeptaGnomon.Blocks HeptaGnomon.Whole HeptaGnomon.Parts
 HeptaGnomon.WTerms.I0
 HeptaGnomon.WTerms.I1
 HeptaGnomon.WTerms.I2
@@ -12,17 +12,3 @@ HeptaGnomon.WTerms.I9
 HeptaGnomon.WTerms.I10
 HeptaGnomon.WTerms.I11
 HeptaGnomon.WTerms.I12
-HeptaGnomon.WTerms.D0
-HeptaGnomon.WTerms.D1
-HeptaGnomon.WTerms.D2
-HeptaGnomon.WTerms.D3
-HeptaGnomon.WTerms.D4
-HeptaGnomon.WTerms.D5
-HeptaGnomon.WTerms.D6
-HeptaGnomon.WTerms.D7
-HeptaGnomon.WTerms.D8
-HeptaGnomon.WTerms.D9
-HeptaGnomon.WTerms.D10
-HeptaGnomon.WTerms.D11
-HeptaGnomon.WTerms.D12
-HeptaGnomon.WTerms.D13
